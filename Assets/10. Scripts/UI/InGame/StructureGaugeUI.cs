@@ -11,6 +11,7 @@ namespace PROJECT3D
     {
         [SerializeField] private GameObject panel; // 켜고 끌 묶음 (배경 + 게이지 + 글자)
         [SerializeField] private Image fill;       // Image Type = Filled
+        [SerializeField] private GameObject gaugeBar; // 새로 추가 : 게이지 막대 묶음 (배경 + Fill). F키 한 번으로 여는 대상은 끈다
         [SerializeField] private TMP_Text label;   // "[F] 회복" 같은 안내
 
         #region 외부 설정
@@ -18,8 +19,17 @@ namespace PROJECT3D
         public void Show(string structureName, float progress)
         {
             if (panel.activeSelf == false) panel.SetActive(true);
+            gaugeBar.SetActive(true); // 새로 추가
             fill.fillAmount = Mathf.Clamp01(progress);
             label.SetText($"[F] {structureName}");
+        }
+
+        // 새로 추가 : 게이지 없이 "[F] 이름"만 (Press 방식)
+        public void ShowLabel(string targetName)
+        {
+            if (panel.activeSelf == false) panel.SetActive(true);
+            gaugeBar.SetActive(false);
+            label.SetText($"[F] {targetName}");
         }
 
         public void Hide()

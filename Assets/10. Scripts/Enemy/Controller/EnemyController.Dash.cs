@@ -118,7 +118,7 @@ namespace PROJECT3D
                     //  ApplyMovement는 막히면 추격 방향 / 벽 미끄러짐으로 우회해서 계속 true를 돌려준다
                     //  → 벽·절벽에서 멈추지 않고 플레이어 주변을 돌진 속도로 맴도는 버그. 돌진은 직선 한 걸음만 시도한다
                     IsMoving = TryStep(dashDirection, deltaTime);
-                    if (IsMoving == false) BreakObstacleAhead(); // 새로 추가 : 생성 지형에 막혔으면 부수고 멈춘다
+                    if (IsMoving == false) GridObstacle.TryBreak(transform.position, dashDirection); // [변경] 함수를 GridObstacle로 옮김 (돌진 몹과 같이 쓴다) : 생성 지형에 막혔으면 부수고 멈춘다
 
                     // 돌진 거리만큼 갔거나, 벽에 막혔거나, 시간이 넘었으면(안전장치) 돌진 종료
                     if (GetDashMoved() >= DashDistance || IsMoving == false || stateTimer <= -MaxDashTime)
@@ -203,21 +203,6 @@ namespace PROJECT3D
             dashHit.Launch(transform.position, dashDirection, damage, Enemy); // Launch → 켜기 (FireHit과 같은 순서)
             dashHit.SetDuration(DashDistance / Mathf.Max(dashSpeed, 0.01f));
             dashHit.gameObject.SetActive(true);
-        }
-
-        // 새로 추가 : 돌진이 막혔을 때 그 원인이 생성 지형(GridObstacle)이면 부순다 (돌진은 그 자리에서 멈춤)
-        //  - 발밑 : 돌진 중에 지형이 솟아 내 칸이 막힌 경우 (밀어내기를 받지 않으므로)
-        //  - 바로 앞 조각 : 달리다가 지형에 부딪힌 경우
-        //  벽 · 절벽처럼 원래 있던 지형은 GridObstacle이 아니라서 그대로 멈추기만 한다
-        private void BreakObstacleAhead()
-        {
-            GridObstacle obstacle = GridObstacle.FindAt(transform.position);
-            if (obstacle == null)
-            {
-                float ahead = MapGrid.Instance != null ? MapGrid.Instance.Grid.CellSize * 0.4f : 0.4f; // TryStep 한 조각 크기
-                obstacle = GridObstacle.FindAt(transform.position + dashDirection * ahead);
-            }
-            if (obstacle != null) obstacle.Remove();
         }
 
         // 돌진이 끝나면 판정 끝 (남은 이펙트는 멈춘 자리에서 마저 재생 후 풀로)

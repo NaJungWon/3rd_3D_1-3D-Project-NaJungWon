@@ -94,7 +94,7 @@ namespace PROJECT3D
             return new Bounds(box.center, box.size);
         }
 
-        // 돌진몹이 막혔을 때 부른다 (EnemyController.Dash.BreakObstacleAhead) → 조각을 전부 떨어뜨린다
+        // 돌진몹이 막혔을 때 부른다 (GridObstacle.TryBreak) → 조각을 전부 떨어뜨린다
         public override void Remove()
         {
             if (isBroken) return;

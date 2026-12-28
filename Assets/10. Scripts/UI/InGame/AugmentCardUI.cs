@@ -92,10 +92,15 @@ namespace PROJECT3D
                 cardIcon[i].sprite = def.Sprite;
             }
             
-            nameText.text = def.Name;
+            // [변경] 특화 카드는 무기 이름 대신 특화 이름
+            nameText.text = offer.Spec != null ? offer.Spec.Name : def.Name;
 
             if (offer.Kind == OfferKind.Arousal)
                 descriptionText.text = def.ArousalDescription;
+            else if (offer.Kind == OfferKind.Spec) // 새로 추가 : 특화 카드
+                descriptionText.text = offer.Spec.Description;
+            else if (offer.Kind == OfferKind.SpecEvolve) // 새로 추가
+                descriptionText.text = offer.Spec.EvolveDescription;
             else if (offer.Kind == OfferKind.LevelUp)
                 descriptionText.text = GetLevelUpStatText(offer.Target); // [변경] 레벨업은 설명 없이 바뀌는 수치만
             else
@@ -140,6 +145,8 @@ namespace PROJECT3D
             if (offer.Kind == OfferKind.New) return ""; // [변경] "NEW" 글자 대신 newText 오브젝트를 켠다
             if (offer.Kind == OfferKind.LevelUp) return $"Lv.{offer.Target.Level} → {offer.Target.Level + 1}";
             if (offer.Kind == OfferKind.Arousal) return "진화!";
+            if (offer.Kind == OfferKind.Spec) return "1차 → 2차";       // 새로 추가
+            if (offer.Kind == OfferKind.SpecEvolve) return "2차 → 3차"; // 새로 추가
             return "";
         }
 

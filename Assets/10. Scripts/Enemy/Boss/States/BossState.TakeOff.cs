@@ -8,8 +8,6 @@ namespace PROJECT3D
     //  - [변경] 날개를 내려치는 순간부터 떠오른다 (SetFlying). 공중 이동은 다음 단계
     public class BossTakeOffState : BossPhaseChangeState
     {
-        private static readonly int TAKE_OFF = Animator.StringToHash("TakeOff");
-
         [Header("이륙 연출")]
         [SerializeField] private float fadeTime = 0.2f;
         [SerializeField] [Range(0f, 1f)] private float pushTiming = 0.4f; // 날개를 내려치는 순간 (TakeOff 진행률)
@@ -18,11 +16,11 @@ namespace PROJECT3D
 
         protected override async UniTask PlayChangeAsync(CancellationToken token)
         {
-            await Controller.PlayAnimAsync(TAKE_OFF, fadeTime, token);
-            await Controller.WaitAnimAsync(TAKE_OFF, pushTiming, token);
+            await Controller.PlayAnimAsync(BossAnimatorKeys.TakeOff, fadeTime, token);
+            await Controller.WaitAnimAsync(BossAnimatorKeys.TakeOff, pushTiming, token);
             PushPlayers();
             Controller.SetFlying(true); // 새로 추가
-            await Controller.WaitAnimAsync(TAKE_OFF, 1f, token);
+            await Controller.WaitAnimAsync(BossAnimatorKeys.TakeOff, 1f, token);
         }
     }
 }

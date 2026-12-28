@@ -12,6 +12,7 @@ namespace PROJECT3D
         public SpawnRuleTable SpawnRuleTable { get; private set; } // 새로 추가 : 상시 소환 규칙
         public AugmentTable AugmentTable { get; private set; }
         public AugmentLevelTable AugmentLevelTable { get; private set; }
+        public SpecTable SpecTable { get; private set; } // 새로 추가 : 특화 표
         public ShopTable ShopTable { get; private set; }
         public StructureTable StructureTable { get; private set; }
         public LevelTable LevelTable { get; private set; }
@@ -34,6 +35,8 @@ namespace PROJECT3D
             AugmentTable.Load();
             AugmentLevelTable = new AugmentLevelTable();
             AugmentLevelTable.Load();
+            SpecTable = new SpecTable();              // 새로 추가
+            SpecTable.Load(SkillTable, AugmentTable); // 새로 추가
             ShopTable = new ShopTable();
             ShopTable.Load();
             EnemyTable = new EnemyTable();

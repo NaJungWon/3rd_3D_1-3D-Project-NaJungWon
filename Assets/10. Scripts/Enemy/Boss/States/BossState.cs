@@ -44,6 +44,15 @@ namespace PROJECT3D
         [SerializeField] [Range(0f, 1f)] private float outOfRangeRate = 0.3f; // 구간 밖이면 weight에 곱하는 값 (0 = 구간 밖에서는 절대 안 나옴)
         [SerializeField] private float blockedWeightRate = 1f; // 보스가 막혀서 못 다가갈 때(좁은 골목 등) weight에 곱하는 값 (브레스 · 화염구는 크게, 근접은 0)
 
+        // ===== 새로 추가 : 안 나온 만큼 잘 나오게 =====
+        [SerializeField] private float missBonus = 0f; // 후보였는데 안 뽑힐 때마다 비중이 이만큼 는다 (1 = 2배 → 3배 → 4배, 0 = 사용 안 함)
+        [SerializeField] private int   maxMiss   = 0;  // 이 횟수만큼 연속으로 안 뽑히면 다음엔 무조건 (0 = 사용 안 함)
+
+        public int   MissCount  { get; set; } // 연속으로 안 뽑힌 횟수 (BossController.PickPattern이 센다)
+        public float MissRate   => 1f + missBonus * MissCount;
+        public bool  IsMustPick => maxMiss > 0 && MissCount >= maxMiss;
+        // ===== 새로 추가 끝 =====
+
         public bool CanUse(BossPhase phase) => phases.Contains(phase);
 
         // 새로 추가 : 돌진 · 점프 내려찍기 공용 바람 이펙트 (보스에 BossRushWind가 없으면 null)

@@ -13,7 +13,7 @@ namespace PROJECT3D
 
     // 상호작용으로 여는 상자 (풀링)
     //  - 생성 : DropManager(몹 드랍) 또는 구조물 이벤트가 Spawn을 부른다
-    //  - 게이지(Hold / Zone)가 다 차면 Activate → ExpManager에 선택창 요청 → 풀로 돌아간다
+    //  - [변경] 경험치구처럼 landY까지 떨어지고, 범위 안에서 F키를 한 번 누르면(Press) Activate → ExpManager에 선택창 요청 → 풀로 돌아간다
     //  - 선택창이 이미 열려 있으면(레벨업 중) 닫힌 뒤 차례대로 연다 (ExpManager 대기열)
     public class Chest : MonoBehaviour, IObjectPoolItem, IInteractable
     {
@@ -22,12 +22,13 @@ namespace PROJECT3D
         [SerializeField] private string displayName = "증강 상자"; // 게이지 UI에 보일 이름
 
         [Header("상호작용")]
-        [SerializeField] private InteractMode interactMode = InteractMode.Hold; // Hold = F키 / Zone = 범위 안에 머물기
+        [SerializeField] private InteractMode interactMode = InteractMode.Press; // [변경] Hold → Press (F키 한 번) / Hold = F키 누르고 있기 / Zone = 범위 안에 머물기
         [SerializeField] private float interactRange = 2.5f;                    // 상호작용 거리 (수평)
-        [SerializeField] private float interactTime = 1f;                       // 게이지가 다 차는 시간(초)
+        [SerializeField] private float interactTime = 1f;                       // 게이지가 다 차는 시간(초) (Press는 안 쓴다)
         [SerializeField] private bool drawRangeGizmo = true;                    // 씬 뷰에 상호작용 범위 표시
 
         [Header("등장 연출")]
+        [SerializeField] private float fallSpeed = 10f;       // 새로 추가 : 바닥까지 떨어지는 속도 (경험치구와 같은 값)
         [SerializeField] private float appearDuration = 0.4f; // 커지면서 나타나는 시간
 
         // 외부 공개 : IObjectPoolItem
@@ -47,12 +48,23 @@ namespace PROJECT3D
 
         // 내부 설정
         private Vector3 baseScale; // 프리팹 원래 크기
+        private float landY;       // 새로 추가 : 떨어져서 멈출 높이
 
         #region UnityMethod
 
         private void Awake()
         {
             baseScale = transform.localScale;
+        }
+
+        // 새로 추가 : landY까지 일정 속도로 떨어지기 (Pickup.Fall과 같은 방식)
+        private void Update()
+        {
+            Vector3 position = transform.position;
+            if (position.y <= landY) return; // 이미 바닥
+
+            position.y = Mathf.MoveTowards(position.y, landY, fallSpeed * WorldClock.Instance.DeltaTime);
+            transform.position = position;
         }
 
         private void OnDisable()
@@ -74,9 +86,10 @@ namespace PROJECT3D
 
         #region 외부 설정
 
-        // 풀에서 꺼내 켠 뒤 호출 (position = 바닥 위치)
-        public void Spawn(Vector3 position)
+        // 풀에서 꺼내 켠 뒤 호출 (position = 나타나는 위치, landY = 떨어져서 멈출 높이) // [변경] landY 추가
+        public void Spawn(Vector3 position, float landY)
         {
+            this.landY = landY; // 새로 추가
             transform.DOKill();
             transform.position = position;
             transform.localScale = Vector3.zero;
@@ -87,7 +100,7 @@ namespace PROJECT3D
             InteractableRegistry.Add(this);
         }
 
-        // 게이지가 다 찼을 때 (한 번만)
+        // F키를 눌렀을 때 / 게이지가 다 찼을 때 (한 번만)
         public void Activate(Player player)
         {
             if (CanInteract == false) return;

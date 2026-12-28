@@ -11,7 +11,7 @@ namespace PROJECT3D
     //  2. 새로 추가 : drops.tsv의 줄마다 확률로 (회복구 / 자석구)
     //  3. 새로 추가 : 구조물 이벤트 등 몹 밖에서도 SpawnPickup / SpawnChest로 같은 방식으로 생성
     //  4. 새로 추가 : 등급별 상자 (엘리트 / 중간보스. 무기상자는 Enemy.HasWeaponChest 개체만)
-    // 공중몹이 죽으면 공중에서 생겨서 그 칸의 바닥까지 떨어진다 (상자는 바로 바닥에)
+    // 공중몹이 죽으면 공중에서 생겨서 그 칸의 바닥까지 떨어진다 ([변경] 상자도 같다)
     public class DropManager : MonoBehaviour
     {
         [SerializeField] private ExpPickup orbPrefab;        // [변경] ExpOrb → ExpPickup : 기본 구슬
@@ -77,7 +77,7 @@ namespace PROJECT3D
             return pickup;
         }
 
-        // 상자 생성 (바로 그 칸의 바닥에)
+        // 상자 생성 ([변경] 경험치구와 같이 position 높이에서 바닥 + spawnHeight까지 떨어진다)
         public Chest SpawnChest(Chest prefab, Vector3 position)
         {
             if (prefab == null) return null;
@@ -85,8 +85,12 @@ namespace PROJECT3D
             Chest chest = ObjectPoolManager.Instance.GetObjectOrNull(prefab.gameObject) as Chest;
             if (chest == null) return null;
 
+            // [변경] 바닥에 바로 놓기 → SpawnPickup과 같은 높이 계산
+            float landY = GetLandY(position);
+            if (position.y < landY) position.y = landY;
+
             chest.gameObject.SetActive(true); // 켠 뒤에 연출 시작 (꺼진 상태에서는 DoTween이 안 돈다)
-            chest.Spawn(GetGroundPosition(position));
+            chest.Spawn(position, landY); // [변경]
             return chest;
         }
 
@@ -168,13 +172,6 @@ namespace PROJECT3D
             return new Vector3(circle.x, 0f, circle.y);
         }
 
-        // 그 칸의 바닥 위치 (맵 밖이면 그대로)
-        private Vector3 GetGroundPosition(Vector3 position)
-        {
-            Tile tile = MapGrid.Instance.Grid.GetTileOrNull(position);
-            if (tile != null) position.y = tile.GroundHeight;
-            return position;
-        }
         // ===== 새로 추가 끝 =====
 
         // 떨어질 높이 = 이 칸의 바닥 높이 + spawnHeight (맵 밖이면 그대로)

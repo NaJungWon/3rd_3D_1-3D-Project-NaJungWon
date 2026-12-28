@@ -189,13 +189,13 @@ namespace PROJECT3D
 
         // ===== 새로 추가 : 상자 종류별 카드 =====
         //  - 증강상자 : 진화 카드 (없으면 레벨업 카드)
-        //  - 무기상자 : 특화 시스템이 아직 없어서 증강상자와 같은 카드 → 특화(무기 변경 / 진화) 만들 때 교체
+        //  - 무기상자 : [변경] 특화 선택 → 특화 진화 → 그 뒤로는 증강상자와 같은 카드
         private List<AugmentOffer> BuildChestOffers(ChestType type, int count)
         {
             switch (type)
             {
                 case ChestType.Weapon:
-                    return AugmentManager.Instance.BuildChestOffers(count); // TODO : 특화 무기 카드
+                    return AugmentManager.Instance.BuildWeaponChestOffers(count); // [변경] 특화 카드
                 default:
                     return AugmentManager.Instance.BuildChestOffers(count);
             }

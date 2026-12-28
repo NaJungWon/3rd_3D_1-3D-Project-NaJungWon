@@ -67,6 +67,15 @@ namespace PROJECT3D
             SetLevelText(""); // [변경] HideLevel() → 빈 글자
         }
 
+        // 새로 추가 : 아직 못 쓰는 칸 (특화 3차 전의 Q)
+        public void SetLocked()
+        {
+            icon.enabled = false;
+            SetCooldown(0f);
+            cooldownText.SetText("잠김");
+            lastShownTenth = -1; // 풀린 뒤 "잠김" 글자가 지워지게
+        }
+
         public void SetIcon(Sprite sprite)
         {
             icon.sprite = sprite;

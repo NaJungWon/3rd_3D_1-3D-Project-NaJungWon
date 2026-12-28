@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8988442407889184689
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7211306780153610563}
+  - component: {fileID: 2531862971031136015}
+  m_Layer: 0
+  m_Name: Skill_Berserker_DashSlash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7211306780153610563
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8988442407889184689}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2531862971031136015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8988442407889184689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b73398c830a611c4c897ab925bf882a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.BerserkerDashSlashSkill
+  mainStat: 3
+  damageRatio: 1
+  animationSlot: 2
+  useAnimationTiming: 1
+  animationTiming: 0.3
+  attackDelay: 0
+  drawRangeGizmo: 1
+  rangeGizmoColor: {r: 0, g: 1, b: 1, a: 1}
+  aimDistance: 100
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 3072
+  aimEnemyDistance: 40
+  isAimSkill: 1
+  dashDistance: 8
+  dashSpeed: 30
+  minDashTime: 0.15
+  dashHitPrefab: {fileID: 3286138327874946759, guid: a1713968fd74dc04fab252694105c16a, type: 3}
+  evolvedDashHitPrefab: {fileID: 3286138327874946759, guid: 798b8b280b2e3ec4b94a8f5b9ab141a8, type: 3}
+  swingPrefab: {fileID: 890100841706406589, guid: 46a72107509c77a448f44777aca8f39f, type: 3}
+  swingDamageRatio: 1.5
+  swingTime: 0.3
+  flurryPrefab: {fileID: 890100841706406589, guid: 3818a52de81e11c4787239626970feb0, type: 3}
+  flurryTime: 0.45
+  flurryFinishDelay: 0.48
+  flurryFinishPrefab: {fileID: 890100841706406589, guid: a0d9ab72acb913e4b9d4090e64df2f91, type: 3}
+  flurryDamageRatio: 0.25
+  wavePrefab: {fileID: 7074485373903484777, guid: a70b4ab319e187b46aa5de1d18d094a2, type: 3}
+  waveDamageRatio: 0.8
+  waveStartDistance: 2
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 3072

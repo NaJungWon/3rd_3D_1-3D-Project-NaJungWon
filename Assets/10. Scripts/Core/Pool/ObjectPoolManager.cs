@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -184,10 +184,17 @@ namespace PROJECT3D
         public static void PlayEffect(ParticleEffect prefab, Vector3 position)
         {
             if (prefab == null) return; // 이펙트를 안 넣었으면 생략
+            PlayEffect(prefab, position, prefab.transform.rotation); // 방향을 안 정하면 프리팹 원래 방향
+        }
+
+        // 새로 추가 : 방향까지 정해서 재생 (베기 피격처럼 공격 방향을 따라야 하는 이펙트)
+        public static void PlayEffect(ParticleEffect prefab, Vector3 position, Quaternion rotation)
+        {
+            if (prefab == null) return;
             IObjectPoolItem effect = Instance.GetObjectOrNull(prefab.gameObject);
             if (effect == null) return;
 
-            effect.GameObject.transform.position = position;
+            effect.GameObject.transform.SetPositionAndRotation(position, rotation);
             effect.GameObject.SetActive(true);
         }
 

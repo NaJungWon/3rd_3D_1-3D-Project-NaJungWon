@@ -10,6 +10,7 @@ namespace PROJECT3D
     //           F키를 누르고 있는 동안 게이지가 차고, 떼면 0 (기존 StructureManager 동작 그대로)
     //  2. Zone : 범위 안에 살아 있는 플레이어가 있으면 대상마다 각자 게이지가 차고,
     //           아무도 없으면 zoneDecayRate 속도로 천천히 줄어든다
+    //  3. 새로 추가 - Press : Hold와 같이 가장 가까운 대상 하나만. 게이지 없이 F키를 누르는 순간 바로 실행 (상자)
     //  - 게이지가 다 차면 IInteractable.Activate(player)
     //  - Hold 게이지는 StructureGaugeUI(Resources 프리팹), Zone 게이지는 대상의 InteractZoneIndicator가 표시
     //  - GameManager가 게임 시작 때 Init을 부른다 (씬에 없으면 GameManager가 만든다)
@@ -87,6 +88,19 @@ namespace PROJECT3D
                 return;
             }
 
+            // ===== 새로 추가 : Press는 게이지 없이 안내 글자만 띄우고, F키를 누르는 순간 실행 =====
+            if (holdTarget.InteractMode == InteractMode.Press)
+            {
+                if (gaugeUI != null) gaugeUI.ShowLabel(holdTarget.DisplayName);
+                if (SimpleInput.GetKeyDown(Key.F) == false) return;
+
+                IInteractable pressTarget = holdTarget;
+                ResetHold();
+                pressTarget.Activate(player);
+                return;
+            }
+            // ===== 새로 추가 끝 =====
+
             // 누르고 있는 동안만 차고, 떼면 처음부터
             if (SimpleInput.GetKey(Key.F)) holdTarget.Progress += deltaTime / Mathf.Max(holdTarget.InteractTime, 0.01f);
             else holdTarget.Progress = 0f;
@@ -107,7 +121,7 @@ namespace PROJECT3D
             if (gaugeUI != null) gaugeUI.Hide();
         }
 
-        // 각 대상의 상호작용 거리(수평) 안에 들어온 Hold 대상 중 가장 가까운 것
+        // 각 대상의 상호작용 거리(수평) 안에 들어온 F키 대상(Hold / Press) 중 가장 가까운 것
         private IInteractable FindNearestHold(Vector3 position)
         {
             IInteractable nearest = null;
@@ -116,7 +130,7 @@ namespace PROJECT3D
             for (int i = 0; i < buffer.Count; i++)
             {
                 IInteractable target = buffer[i];
-                if (target.InteractMode != InteractMode.Hold || target.CanInteract == false) continue;
+                if (target.InteractMode == InteractMode.Zone || target.CanInteract == false) continue; // [변경] Hold만 → Zone만 제외 (Hold / Press 중 가장 가까운 것)
 
                 float distance = FlatDistanceSqr(target.Position, position);
                 float range = target.InteractRange;

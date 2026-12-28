@@ -17,6 +17,13 @@ namespace PROJECT3D
         [Header("밀어내기 설정")]
         [SerializeField] private float pushOutDuration = 0.2f; // 밖으로 밀려나는 시간
         [SerializeField] private int extraSearchRadius = 4;    // 빈 칸을 찾을 때 영역 크기보다 더 찾아볼 칸 수
+
+        // 새로 추가 : 돌진 몹 앞에 소환됐을 때 (IObstacleCrasher)
+        [Header("충돌 설정")]
+        [SerializeField] private float crashSearchRange = 4f;   // 영역 밖 이 거리까지 부딪칠 몹을 찾는다 (돌진 몹의 crashDistance 이상)
+        [SerializeField] private float crashBreakDelay  = 0.3f; // 부딪친 뒤 부서지기까지. 바로 부수면 아직 땅속이라 안 보인다
+        private bool isCrashed; // 솟는 순간 몹이 부딪쳤는지
+
         private List<Enemy> enemyBuffer = new List<Enemy>(); // 영역 안 몹 후보 (재사용. ref로 넘겨서 readonly 불가)
 
         // 새로 추가 : 지금 칸을 막고 있는 장애물 목록 (돌진 몹이 부술 장애물 찾기용)
@@ -35,6 +42,15 @@ namespace PROJECT3D
             PushOutUnits(); // 새로 추가 : 막기 전에 (막힌 뒤에는 빈 칸 판정이 달라진다)
             grid.BlockArea(Area);
             blocking.Add(this); // 새로 추가
+
+            // 새로 추가 : 돌진 몹이 부딪쳤으면 조금 솟다가 부서진다
+            if (isCrashed)
+            {
+                yield return new WaitForSeconds(crashBreakDelay);
+                Remove();
+                yield break;
+            }
+
             if (riseTime > 0f) yield return new WaitForSeconds(riseTime);
             grid.RebakeArea(Area);
         }
@@ -63,11 +79,35 @@ namespace PROJECT3D
                 GridObstacle obstacle = blocking[i];
                 if (obstacle == null || obstacle.grid == null) continue;
 
-                Bounds area = obstacle.Area;
-                if (position.y > area.max.y + 1f) continue;
-                if (obstacle.grid.IsInArea(position, area)) return obstacle;
+                if (obstacle.Contains(position)) return obstacle; // [변경] 판정을 Contains로 분리
             }
             return null;
+        }
+
+        // 새로 추가 : position(수평)이 이 장애물의 칸 안인지. 영역 위로 떠 있으면 제외
+        public bool Contains(Vector3 position)
+        {
+            Bounds area = Area;
+            if (position.y > area.max.y + 1f) return false;
+            return grid.IsInArea(position, area);
+        }
+
+        // 새로 추가 : position에서 direction으로 달리다 막혔을 때, 그 원인이 생성 지형이면 부순다. 부쉈으면 true (대쉬 / 돌진 몹)
+        //  ([변경] Dash.BreakObstacleAhead를 옮김. 지형을 부수는 몹들이 같이 쓴다)
+        //  - 발밑 : 달리는 중에 지형이 솟아 내 칸이 막힌 경우 / 바로 앞 조각 : 달리다가 지형에 부딪힌 경우
+        //  - 벽 · 절벽처럼 원래 있던 지형은 GridObstacle이 아니라서 부서지지 않는다
+        public static bool TryBreak(Vector3 position, Vector3 direction)
+        {
+            GridObstacle obstacle = FindAt(position);
+            if (obstacle == null)
+            {
+                float ahead = MapGrid.Instance != null ? MapGrid.Instance.Grid.CellSize * 0.4f : 0.4f; // 몹이 한 번에 옮겨 가는 조각 크기 (EnemyControllerBase.TryStep)
+                obstacle = FindAt(position + direction.normalized * ahead);
+            }
+            if (obstacle == null) return false;
+
+            obstacle.Remove();
+            return true;
         }
 
         // 파괴 시 Destroy 대신 호출한다. 솟아오르기 대기 중인 검사도 취소한다.
@@ -109,11 +149,21 @@ namespace PROJECT3D
             int maxRadius = Mathf.CeilToInt(Mathf.Max(area.size.x, area.size.z) / grid.cellSize) + extraSearchRadius;
 
             // 1. 몹
-            EnemyRegistry.FindInArea(area, ref enemyBuffer);
+            Bounds searchArea = area;
+            searchArea.Expand(crashSearchRange * 2f); // [변경] 바로 앞에서 달려오는 돌진 몹까지 찾는다 (다른 몹은 아래에서 영역 안만 밀어낸다)
+            EnemyRegistry.FindInArea(searchArea, ref enemyBuffer);
             for (int i = 0; i < enemyBuffer.Count; i++)
             {
                 Enemy enemy = enemyBuffer[i];
                 if (enemy.Stat.IsDead || enemy.Resist >= 1f) continue;
+
+                // 새로 추가 : 돌진 몹은 밀지 않고 부딪친 것으로 처리
+                if (enemy.Controller is IObstacleCrasher crasher && crasher.TryCrash(this))
+                {
+                    isCrashed = true;
+                    continue;
+                }
+
                 if (enemy.Controller != null && enemy.Controller.IsUnstoppable) continue; // 새로 추가 : 돌진 중인 몹은 밀지 않는다 (돌진이 지형을 부수고 멈춘다)
                 if (TryGetPushOutPosition(enemy.transform.position, area, topY, maxRadius, out Vector3 target) == false) continue;
                 enemy.Push.StartTo(enemy.transform.position, target, pushOutDuration);
@@ -127,6 +177,7 @@ namespace PROJECT3D
                 if (player == null || player.Stat.IsDead) continue;
                 if (TryGetPushOutPosition(player.transform.position, area, topY, maxRadius, out Vector3 target) == false) continue;
                 player.Push.StartTo(player.transform.position, target, pushOutDuration);
+                player.NotifyPushedOut(); // 새로 추가 : 돌진 / 도약 중이면 부딪힌 것으로 처리
             }
         }
 

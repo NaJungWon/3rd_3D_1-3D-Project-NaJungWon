@@ -62,6 +62,7 @@ namespace PROJECT3D
         {
             if (AugmentManager.IsInitialized)
                 AugmentManager.Instance.OnAugmentChanged -= RefreshAugments;
+            if (controller != null) controller.OnSkillsChanged -= RefreshSkills; // 새로 추가
         }
 
         #endregion
@@ -76,19 +77,11 @@ namespace PROJECT3D
             playerIcon.sprite = def.Sprite;
             SetLevel(1); // 레벨 시스템이 생기면 거기서 호출
 
-            // 패시브 (레벨 칸 없음)
-            if (def.PassiveSkill != null) passiveSlot.SetIcon(def.PassiveSkill.Icon);
-            else passiveSlot.SetEmpty();
-            passiveSlot.SetCooldown(0f);
-            // [변경] passiveSlot.HideLevel() 삭제 : 패시브는 레벨 칸이 없다
-
-            // E/Q 스킬
+            // [변경] 패시브 / E / Q 칸은 RefreshSkills로 (특화로 스킬이 바뀌면 다시 그린다)
             controller = player.GetComponent<PlayerController>(); // [변경] 지역 변수 → 필드 (Update에서 조준 확인)
             if (crosshair != null) crosshair.SetActive(false);   // 새로 추가 : 처음엔 조준점 숨김
-            skills[0] = controller.UnitESkill;
-            skills[1] = controller.UnitQSkill;
-            SetSkillSlot(skillSlots[0], def.ESkill, "E"); // [변경] 키 글자 추가
-            SetSkillSlot(skillSlots[1], def.QSkill, "Q"); // [변경] 키 글자 추가
+            controller.OnSkillsChanged += RefreshSkills;
+            RefreshSkills();
 
             // 증강은 바뀔 때마다 다시 그린다
             AugmentManager.Instance.OnAugmentChanged += RefreshAugments;
@@ -105,6 +98,21 @@ namespace PROJECT3D
         #region 내부 설정
 
         #region 스킬 칸
+
+        // 새로 추가 : 패시브 / E / Q 칸을 지금 스킬로 다시 그린다
+        private void RefreshSkills()
+        {
+            // 패시브 (레벨 칸 없음)
+            if (controller.PassiveDef != null) passiveSlot.SetIcon(controller.PassiveDef.Icon);
+            else passiveSlot.SetEmpty();
+            passiveSlot.SetCooldown(0f);
+
+            skills[0] = controller.UnitESkill;
+            skills[1] = controller.UnitQSkill;
+            SetSkillSlot(skillSlots[0], controller.ESkillDef, "E");
+            SetSkillSlot(skillSlots[1], controller.QSkillDef, "Q");
+            if (controller.IsQLocked) skillSlots[1].SetLocked();
+        }
 
         // [변경] keyText 추가 : 스킬 칸의 레벨 글자는 키(E/Q)로 고정
         private void SetSkillSlot(HudSlotUI slot, SkillDef skillDef, string keyText)
@@ -154,7 +162,11 @@ namespace PROJECT3D
         {
             slot.SetIcon(owned.Def.Sprite);
             slot.SetCooldown(0f);
-            slot.SetLevel(owned.Level);
+
+            // [변경] 특화가 있는 직업의 직업 무기는 레벨 대신 단계 (1차 / 2차 / 3차)
+            AugmentManager manager = AugmentManager.Instance;
+            if (manager.Spec.HasSpec && owned == manager.ClassWeapon) slot.SetLevelText($"{manager.Spec.Stage}차");
+            else slot.SetLevel(owned.Level);
         }
 
         #endregion

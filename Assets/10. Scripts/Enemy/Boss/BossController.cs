@@ -77,16 +77,9 @@ namespace PROJECT3D
         private bool    isNewOrbit;     // 다음 선회를 새로 시작 (중심 다시 잡고 방향 무작위)
         // ===== 새로 추가 끝 =====
 
-        private static readonly int IsRunHash = Animator.StringToHash("IsRun"); // 새로 추가 : 애니메이터 달리기 bool
         private bool isRunning; // 새로 추가 : 지금 달리는 중 (ChaseTarget이 거리로 정한다)
 
         // ===== 새로 추가 : 이동 애니메이션 (전이선 없이 코드에서 바로 재생) =====
-        private static readonly int IdleHash = Animator.StringToHash("Idle"); // [변경] IdleBreathe → Idle (애니메이터 상태 이름에 맞춤)
-        private static readonly int WalkHash = Animator.StringToHash("Walk");
-        private static readonly int RunHash  = Animator.StringToHash("Run");
-        private static readonly int FlyStationaryHash = Animator.StringToHash("FlyStationary"); // 새로 추가 : 공중 대기
-        private static readonly int TakeOffHash = Animator.StringToHash("TakeOff");             // 새로 추가 : 재이륙
-        private static readonly int FlyHash     = Animator.StringToHash("Fly");                 // 새로 추가 : 선회 (날갯짓하며 이동)
         [SerializeField] private float locomotionFade = 0.2f; // 대기 ↔ 걷기 ↔ 달리기 넘어가는 시간
         private int locomotionHash; // 지금 틀어 둔 이동 애니메이션 (바뀔 때만 다시 튼다)
         // ===== 새로 추가 끝 =====
@@ -244,6 +237,7 @@ namespace PROJECT3D
             IgnoreWorldPause = false; // 새로 추가
             PatternAnimSpeedRate = 1f; // 새로 추가
             lastPattern = null; // 새로 추가
+            for (int i = 0; i < patterns.Count; i++) patterns[i].MissCount = 0; // 새로 추가 : 안 뽑힌 횟수도 처음부터
             nextStaggerTime = 0f;  // 새로 추가
             isUnstoppable = false; // 새로 추가
             isLoopStarted = false;
@@ -420,6 +414,7 @@ namespace PROJECT3D
                 float patternWeight = pattern.GetWeight(distance);
                 if (pattern == lastPattern) patternWeight *= repeatRate; // 방금 쓴 패턴은 덜 나오게
                 if (IsBlocked) patternWeight *= pattern.BlockedWeightRate; // 새로 추가 : 막혀서 못 다가가면 원거리 패턴 위주
+                patternWeight *= pattern.MissRate; // 새로 추가 : 오래 안 나온 패턴일수록 잘 나오게
                 if (patternWeight <= 0f) continue;
 
                 pickList.Add(pattern);
@@ -441,6 +436,22 @@ namespace PROJECT3D
                     break;
                 }
             }
+
+            // ===== 새로 추가 : 너무 오래 안 나온 패턴은 확정, 뽑힌 패턴은 0으로 · 나머지 후보는 +1 =====
+            for (int i = 0; i < pickList.Count; i++)
+            {
+                if (pickList[i].IsMustPick)
+                {
+                    picked = pickList[i];
+                    break;
+                }
+            }
+            for (int i = 0; i < pickList.Count; i++)
+            {
+                if (pickList[i] == picked) pickList[i].MissCount = 0;
+                else pickList[i].MissCount++;
+            }
+            // ===== 새로 추가 끝 =====
 
             lastPattern = picked;
             isNewOrbit = true; // 새로 추가 : 패턴이 끝나면 선회를 새로 (방향이 바뀔 수 있다)
@@ -498,10 +509,10 @@ namespace PROJECT3D
         {
             base.UpdateAnimation();
             if (Animator == null) return;
-            Animator.SetBool(IsRunHash, IsMoving && isRunning);
+            Animator.SetBool(BossAnimatorKeys.IsRun, IsMoving && isRunning);
 
-            int want = IsMoving == false ? IdleHash : (isRunning ? RunHash : WalkHash);
-            if (IsFlying) want = IsMoving ? FlyHash : FlyStationaryHash; // [변경] 떠 있으면 선회 중 = Fly, 멈춤 = 공중 대기
+            int want = IsMoving == false ? BossAnimatorKeys.Idle : (isRunning ? BossAnimatorKeys.Run : BossAnimatorKeys.Walk);
+            if (IsFlying) want = IsMoving ? BossAnimatorKeys.Fly : BossAnimatorKeys.FlyStationary; // [변경] 떠 있으면 선회 중 = Fly, 멈춤 = 공중 대기
             if (want == locomotionHash) return;
             locomotionHash = want;
             Animator.CrossFadeInFixedTime(want, locomotionFade, 0, 0f);
@@ -966,11 +977,11 @@ namespace PROJECT3D
             SetUnstoppable(true);
             try
             {
-                await PlayAnimAsync(TakeOffHash, locomotionFade, token);
-                await WaitAnimAsync(TakeOffHash, flyUpTiming, token);
+                await PlayAnimAsync(BossAnimatorKeys.TakeOff, locomotionFade, token);
+                await WaitAnimAsync(BossAnimatorKeys.TakeOff, flyUpTiming, token);
                 SpawnHit(flyUpPushPrefab, transform.position, transform.forward, 0f); // [변경] 날개 치는 순간 밀어내기 (데미지 0 판정)
                 SetFlying(true);
-                await WaitAnimAsync(TakeOffHash, 1f, token);
+                await WaitAnimAsync(BossAnimatorKeys.TakeOff, 1f, token);
             }
             finally
             {

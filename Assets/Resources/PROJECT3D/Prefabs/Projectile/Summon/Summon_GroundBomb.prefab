@@ -108,12 +108,17 @@ MonoBehaviour:
   hitHeight: 1
   hitDepth: 0.5
   impactEffect: {fileID: 7202277713751612694, guid: fa8ec4b8d07136a4b8bd812b178ac3c2, type: 3}
+  impactAlongAttack: 0
   rangeGizmoColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   delay: 0
   duration: 0
   tickInterval: 0.5
   lifeTime: 3
-  explodeEffect: {fileID: 5558959573404364585, guid: 3351f2386ebb4a30b6975b55764f8236, type: 3}
+  explodeEffect: {fileID: 5558959573404364585, guid: 975d276cf54053f40867dbb2ccd984c7, type: 3}
+  burnScarPrefab: {fileID: 0}
   followOwner: 0
   hitOncePerTarget: 0
-  warningCircle: {fileID: 0}
+  afterHitPrefab: {fileID: 0}
+  afterHitDamageRate: 0.2
+  warningSphere: {fileID: 0}
+  warningDome: {fileID: 0}

@@ -44,10 +44,12 @@ namespace PROJECT3D
         public event Action OnRecordChanged; // 처치 수 / 골드가 바뀌었을 때
         public event Action OnDead;          // 죽었을 때
         public event Action OnKill;          // 몹을 처치할 때마다 (패시브 등)
+        public event Action OnPushedOut;     // 새로 추가 : 솟는 지형에 밀려났을 때 (시전 중인 스킬이 충돌로 처리)
 
         // 내부 설정
         private float    hitInvincibleEndTime; // 피격 무적이 끝나는 시각 (WorldClock.ElapsedTime 기준)
         private float    regenBuffer;          // 체력 재생 누적량 (Hp가 정수라 1 이상 쌓이면 회복)
+        private float    lifeStealBuffer;      // 새로 추가 : 흡혈 누적량 (작은 피해도 버려지지 않게)
         private HitFlash hitFlash;             // 피격 시 모델 빨갛게
         private CharacterController3D movement; // 새로 추가 : 밀림 / 날아감용 (같은 오브젝트)
 
@@ -183,6 +185,32 @@ namespace PROJECT3D
         public override void TakeHeal(HealEvent healEvent)
         {
 
+        }
+
+        // 새로 추가 : 흡혈 (CombatSystem이 실제로 깎은 체력 × 흡혈률로 부른다)
+        public void ApplyLifeSteal(float amount)
+        {
+            if (Stat.IsDead || amount <= 0f) return;
+
+            lifeStealBuffer += amount;
+            if (lifeStealBuffer < 1f) return;
+
+            int heal = (int)lifeStealBuffer; // 정수만큼 회복하고 나머지는 남겨 둔다
+            lifeStealBuffer -= heal;
+            Stat.ApplyHeal(heal);
+        }
+
+        // 새로 추가 : 체력을 잃은 정도 (체력 가득 = 0, fullRate 이하 = 1). 저체력 강화 계산용
+        public float GetLostHpRate(float fullRate)
+        {
+            float hpRate = Stat.Hp / (float)Mathf.Max(1, Stat.unitStat.MaxHp);
+            return Mathf.InverseLerp(1f, fullRate, hpRate);
+        }
+
+        // 새로 추가 : 솟는 지형에 밀려났다고 알린다 (GridObstacle이 부른다)
+        public void NotifyPushedOut()
+        {
+            OnPushedOut?.Invoke();
         }
 
         // 착지했을 때 떨어진 높이로 낙하 데미지

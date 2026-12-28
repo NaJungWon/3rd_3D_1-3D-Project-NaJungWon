@@ -28,6 +28,10 @@ namespace PROJECT3D
 
         private EnemyHitEffect hitEffect; // [변경] 피격 연출 (흰색 깜빡임 + 모델 움찔) → EnemyHitEffect로 분리
 
+        [Header("중간보스 UI")]
+        [SerializeField] private string miniBossName; // 새로 추가 : 상단 체력 바에 보이는 이름 (중간보스 프리팹만 적는다)
+        public string MiniBossName => miniBossName;   // 새로 추가
+
         [Header("무기상자 (중간보스만) 설정")]
         [SerializeField] private GameObject weaponChestMarker;        // 왕관 / 오라 등 표시
         [SerializeField] private float weaponChestHpMultiplier = 1.5f; // 무기상자를 가진 개체의 체력 배율
@@ -47,6 +51,7 @@ namespace PROJECT3D
 
         private EnemyDeath[] deathEffects; // 죽을 때 실행할 효과들
 
+        public static event Action<Enemy> OnAnyAppeared; // 새로 추가 : 땅에서 다 올라왔을 때 (중간보스 체력 바용)
         public static event Action<Enemy> OnAnyDied; //킬카운트, 경험치 구슬 소환용
         public int Exp;
         public int Gold;
@@ -102,6 +107,12 @@ namespace PROJECT3D
             Unit.MaxHp = Mathf.RoundToInt(Unit.MaxHp * weaponChestHpMultiplier);
             Stat.ResetToFull();
             if (weaponChestMarker != null) weaponChestMarker.SetActive(true);
+        }
+
+        // 새로 추가 : 출현 연출이 끝나면 컨트롤러가 부른다
+        public void NotifyAppeared()
+        {
+            OnAnyAppeared?.Invoke(this);
         }
 
         // 체력은 Init이 표에서 다시 계산하므로 표시만 끈다

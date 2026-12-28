@@ -17,11 +17,6 @@ namespace PROJECT3D
     //  - 인스펙터에서 Phases = Air 로 둘 것
     public class BossDiveSlamState : BossPatternState
     {
-        private static readonly int FLY_STATIONARY = Animator.StringToHash("FlyStationary");
-        private static readonly int FALLING        = Animator.StringToHash("Falling"); // [변경] Glide → Falling (내리꽂는 느낌)
-        private static readonly int LANDING        = Animator.StringToHash("FlyToLanding");
-        private static readonly int IDLE           = Animator.StringToHash("Idle");
-
         [SerializeField] private float fadeTime = 0.2f;
 
         [Header("1. 정지 비행 (노리기 전)")]
@@ -63,7 +58,7 @@ namespace PROJECT3D
             Transform body = Controller.transform;
 
             // 1. 정지 비행 : 대상 쪽으로 몸을 돌린다 (대상을 계속 따라 돈다)
-            Controller.PlayAnim(FLY_STATIONARY, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.FlyStationary, fadeTime);
             float aimed = 0f;
             while (aimed < aimTime)
             {
@@ -107,7 +102,7 @@ namespace PROJECT3D
 
             // 3. 급강하 : 수평은 일정하게, 높이는 갈수록 빠르게 (t²) → 내리꽂는 느낌
             Controller.IsAttacking = true; // 새로 추가 : 급강하부터 착지까지는 경직으로 안 끊김 (정지 비행 · 솟구치기까지는 끊긴다 → 공중 경직 추락)
-            Controller.PlayAnim(FALLING, fadeTime); // [변경]
+            Controller.PlayAnim(BossAnimatorKeys.Falling, fadeTime); // [변경]
             Vector3 diveStart = body.position;
             bool isLandingPlayed = false;
             t = 0f;
@@ -122,7 +117,7 @@ namespace PROJECT3D
                 {
                     isLandingPlayed = true;
                     Controller.PatternAnimSpeedRate = landingAnimSpeed; // 새로 추가 : 착지 애니만 빠르게
-                    Controller.PlayAnim(LANDING, fadeTime);
+                    Controller.PlayAnim(BossAnimatorKeys.FlyLanding, fadeTime);
                 }
                 await UniTask.Yield(PlayerLoopTiming.Update, token);
             }
@@ -136,9 +131,9 @@ namespace PROJECT3D
             Controller.IsAttacking = false; // 새로 추가 : 착지했다 → 바닥에 머무는 동안(딜 타이밍)은 경직 가능
 
             // 4. 바닥에 머문다 (딜 타이밍) → 제자리 이륙 (밀어내기)
-            await Controller.WaitAnimAsync(LANDING, 1f, token);
+            await Controller.WaitAnimAsync(BossAnimatorKeys.FlyLanding, 1f, token);
             Controller.PatternAnimSpeedRate = 1f; // 새로 추가 : 배속 끝
-            Controller.PlayAnim(IDLE, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.Idle, fadeTime);
             await Controller.WaitSecondsAsync(landRestTime, token);
             if (Controller.Phase == BossPhase.Air) await Controller.FlyUpAsync(token);
 

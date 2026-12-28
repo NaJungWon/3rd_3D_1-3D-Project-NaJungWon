@@ -69,7 +69,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.FragWallGridObstacle
   areaCenter: {x: 0, y: 0, z: 0}
   areaSize: {x: 8, y: 5, z: 8}
-  riseTime: 1
+  riseTime: 0.3
   pushOutDuration: 0.2
   extraSearchRadius: 4
   riseDepth: 0.3

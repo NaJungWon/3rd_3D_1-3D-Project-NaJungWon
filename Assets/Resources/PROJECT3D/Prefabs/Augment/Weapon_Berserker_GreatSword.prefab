@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5612576298697330798
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4259808882740747701}
+  - component: {fileID: 5792364863500211621}
+  m_Layer: 0
+  m_Name: Weapon_Berserker_GreatSword
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4259808882740747701
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5612576298697330798}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5792364863500211621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5612576298697330798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5fc4bb989a9515d4991ab9144b570cf7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.BerserkerGreatSword
+  mainStat: 3
+  damageRatio: 1.5
+  animationSlot: 1
+  useAnimationTiming: 1
+  animationTiming: 0.2
+  attackDelay: 0
+  drawRangeGizmo: 1
+  rangeGizmoColor: {r: 0, g: 1, b: 1, a: 1}
+  searchRange: 5
+  fireDistance: 1
+  testAugmentID: -1
+  slashPrefab: {fileID: 8125963385294338768, guid: 244dd1e092cc4194bb18e38ac94894c2, type: 3}
+  spawnDistance: 2
+  attackSpeedToDamage: 0.5
+  evolvedSlashPrefab: {fileID: 6708932304538147749, guid: eb66891342bca0242a4311b5b568b146, type: 3}
+  evolvedDamageRatio: 1.6
+  lifeSteal: 0.02
+  lowHpLifeSteal: 0.04
+  lowHpRate: 0.3

@@ -18,7 +18,8 @@ namespace PROJECT3D
         private Vector3 direction;
         private float currentRange;
         private float moved;                                                     // 지금까지 날아간 거리
-        private HashSet<CombatEntity> hitTargets = new HashSet<CombatEntity>(); // 이미 맞힌 대상 (관통 시 중복 방지)
+        private HashSet<CombatEntity> ownTargets = new HashSet<CombatEntity>(); // 내가 맞힌 대상 (관통 시 중복 방지)
+        private HashSet<CombatEntity> hitTargets;                               // 이번에 쓰는 목록 (보통 ownTargets, 여러 발이 나눠 쓰면 공유 목록)
 
         #region UnityMethod
 
@@ -71,7 +72,14 @@ namespace PROJECT3D
             this.direction = direction.normalized;
             currentRange = range;
             moved = 0f;
-            hitTargets.Clear();
+            ownTargets.Clear();
+            hitTargets = ownTargets; // 풀 재사용 시 지난번 공유 목록을 놓는다
+        }
+
+        // 새로 추가 : 같이 쏜 투사체끼리 맞힌 목록을 나눠 쓴다 → 한 대상은 그중 한 발에만 맞는다 (FireHit 뒤에 부른다)
+        public void ShareHitTargets(HashSet<CombatEntity> sharedTargets)
+        {
+            hitTargets = sharedTargets;
         }
 
         public override void ApplyBonus(float rangeRate, float durationRate)

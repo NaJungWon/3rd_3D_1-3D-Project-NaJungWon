@@ -11,6 +11,8 @@ namespace PROJECT3D
         LevelUp, // 보유 증강 레벨업
         Arousal, // 보유 무기 진화
         Special, // 특수카드 (회복, 골드)
+        Spec,       // 새로 추가 : 특화 선택 (직업 무기 2차)
+        SpecEvolve, // 새로 추가 : 특화 진화 (직업 무기 3차)
     }
 
     // 카드 한 장에 담길 정보
@@ -19,6 +21,7 @@ namespace PROJECT3D
         public OfferKind Kind;
         public AugmentDef Def;
         public OwnedAugment Target; // LevelUp, Arousal일 때 대상이 되는 보유 증강
+        public SpecDef Spec;        // 새로 추가 : Spec, SpecEvolve일 때 특화
     }
     
     // 증강 규칙 담당
@@ -38,6 +41,11 @@ namespace PROJECT3D
         private List<OwnedAugment> ownedAugments = new List<OwnedAugment>();
         public List<OwnedAugment> OwnedAugments => ownedAugments;
 
+        // ===== 새로 추가 : 직업 무기 / 특화 =====
+        public SpecManager  Spec        { get; private set; } // 특화 단계
+        public OwnedAugment ClassWeapon { get; private set; } // 직업 무기 (항상 첫 번째 칸)
+        // ===== 새로 추가 끝 =====
+
         // 증강을 얻거나 레벨업, 진화했을 때 알려주는 이벤트 (슬롯 UI 갱신용)
         public event Action OnAugmentChanged;
 
@@ -49,7 +57,10 @@ namespace PROJECT3D
         {
             this.player = player;
             weaponRoot = root;
+            Spec = new SpecManager(); // 새로 추가
+            Spec.Init(player);        // 새로 추가
             GiveStartWeapon(player.unitDef.StartWeaponID); // 캐릭터 기본 무기를 들고 시작
+            if (ownedAugments.Count > 0) ClassWeapon = ownedAugments[0]; // 새로 추가
         }
 
         #endregion
@@ -73,6 +84,13 @@ namespace PROJECT3D
 
             // 후보가 cardCount보다 적으면 후보 수만큼만 (3 -> 2 -> 1)
             return PickRandom(candidates, cardCount);
+        }
+
+        // 새로 추가 : 무기상자 카드. 특화 차례면 특화 카드, 다 끝났으면 증강상자와 같은 카드
+        public List<AugmentOffer> BuildWeaponChestOffers(int cardCount)
+        {
+            if (Spec.HasOffer()) return PickRandom(Spec.BuildOffers(), cardCount);
+            return BuildChestOffers(cardCount);
         }
 
         // 상자를 먹었을 때 보여줄 카드
@@ -124,6 +142,19 @@ namespace PROJECT3D
                 case OfferKind.Special:
                     ApplySpecial(offer.Def);
                     break;
+
+                // ===== 새로 추가 : 특화 =====
+                case OfferKind.Spec:
+                    Spec.Select(offer.Spec);
+                    ReplaceClassWeapon(offer.Spec.Weapon);
+                    break;
+
+                case OfferKind.SpecEvolve:
+                    Spec.Evolve();
+                    ClassWeapon.LevelUp(); // 2레벨 = 3차 수치
+                    ClassWeapon.Arousal();
+                    break;
+                // ===== 새로 추가 끝 =====
             }
 
             RefreshAbilityStat();
@@ -168,6 +199,8 @@ namespace PROJECT3D
             {
                 if (def.Type == AugmentType.Special) continue; // 특수카드는 따로
                 if (HasAugment(def.ID)) continue;               // 이미 있음
+                if (TableLoader.Instance.SpecTable.IsSpecWeapon(def.ID)) continue; // 새로 추가 : 특화 무기는 무기상자에서만
+                if (Spec.HasSpec && def.ID == player.unitDef.StartWeaponID) continue; // 새로 추가 : 특화로 바뀐 뒤 시작 무기가 다시 나오지 않게
                 
                 // 다른 캐릭터 전용 무기는 나오지 않는다 (-1 = 공용)
                 if (def.OwnerUnitID != -1 && def.OwnerUnitID != player.unitDef.ID) continue;
@@ -190,6 +223,7 @@ namespace PROJECT3D
             {
                 OwnedAugment owned = ownedAugments[i];
                 if (owned.IsMaxLevel()) continue;
+                if (Spec.HasSpec && owned == ClassWeapon) continue; // 새로 추가 : 직업 무기는 무기상자로만 강화
                 
                 AugmentOffer offer = new AugmentOffer();
                 offer.Kind = OfferKind.LevelUp;
@@ -266,6 +300,27 @@ namespace PROJECT3D
 
             OwnedAugment owned = new OwnedAugment(def, weapon);
             ownedAugments.Add(owned);
+        }
+
+        // 새로 추가 : 직업 무기를 특화 무기로 바꾼다 (첫 번째 칸 자리 그대로)
+        private void ReplaceClassWeapon(AugmentDef def)
+        {
+            if (def.Prefab == null)
+            {
+                Debug.LogWarning($"[AugmentManager] {def.Name} 프리팹이 없습니다");
+                return;
+            }
+
+            if (ClassWeapon != null)
+            {
+                if (ClassWeapon.Weapon != null) Destroy(ClassWeapon.Weapon.gameObject);
+                ownedAugments.Remove(ClassWeapon);
+            }
+
+            WeaponAugment weapon = Instantiate(def.Prefab, weaponRoot);
+            weapon.SetUnitWeapon(true); // 전용 무기 : 공격 레이어 사용
+            ClassWeapon = new OwnedAugment(def, weapon);
+            ownedAugments.Insert(0, ClassWeapon);
         }
 
         // 특수카드는 바로 효과만

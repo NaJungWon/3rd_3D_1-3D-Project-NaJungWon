@@ -20,13 +20,24 @@ namespace PROJECT3D
         public    float BaseCooldown   { get; private set; }   // 테이블 쿨타임(초)
         public    float Cooldown       { get; private set; }   // 이번에 적용된 쿨타임(초). 공속 반영
         public    float CooldownRemain => cooldownTimer;       // 남은 쿨타임 (UI 표시용)
-        public    bool  IsCasting      { get; protected set; } // 스킬 사용 중 여부
+        // [변경] 스킬 사용 중 여부. 켜져 있는 동안 무적 (모든 스킬 공통)
+        public    bool  IsCasting
+        {
+            get => isCasting;
+            protected set
+            {
+                isCasting = value;
+                if (Owner is Player player) player.IsInvincible = value;
+            }
+        }
+        public    bool  IsEvolved      { get; private set; }   // 새로 추가 : 특화 3차로 진화했는지
         public    bool  IsAimSkill     => isAimSkill;          // 조준 스킬인지
         protected float AimDistance    => aimDistance;         // 화면 중앙 Ray 최대 거리 (GroundBomb도 사용)
         // 조준을 시작해도 되는지 (쿨타임 / 시전 중 확인)
         public    bool  CanUse         => cooldownTimer <= 0f && IsCasting == false;
 
         // 내부 설정 : 쿨타임 / 시전
+        private bool    isCasting;           // 새로 추가 : 시전 중 (IsCasting으로만 바꾼다)
         private float   cooldownTimer;       // 남은 쿨타임
         private Vector3 delayedAimDirection; // 공격 시점에 쓸 방향 (누른 순간의 방향)
         private Ray     delayedAimRay;       // 공격 시점에 쓸 화면 중앙 Ray (사용한 순간의 카메라 기준)
@@ -42,6 +53,13 @@ namespace PROJECT3D
         {
             base.Update(); // 공격 시점 처리
             if (cooldownTimer > 0f) cooldownTimer -= WorldClock.Instance.DeltaTime;
+        }
+
+        // 새로 추가 : 시전 중에 꺼지면 시전 상태와 무적을 되돌린다
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            if (IsCasting) IsCasting = false;
         }
 
         #endregion
@@ -77,20 +95,6 @@ namespace PROJECT3D
             return true;
         }
 
-        // 새로 추가 : 공속이 오른 비율 (지금 공속 / 캐릭터 기본 공속). 처음에는 직업과 상관없이 1
-        private float GetAttackSpeedRate()
-        {
-            if (OwnerStat.AttackSpeed <= 0f) return 1f;
-
-            Player player = Owner as Player;
-            if (player == null || player.StatHandler == null) return OwnerStat.AttackSpeed; // 플레이어가 아니면 지금 공속 그대로
-
-            float baseAttackSpeed = player.StatHandler.ChrStat.AttackSpeed; // 캐릭터 기본 공속 (테이블 값)
-            if (baseAttackSpeed <= 0f) return OwnerStat.AttackSpeed;
-
-            return OwnerStat.AttackSpeed / baseAttackSpeed;
-        }
-
         // 공격 시점이 되면 실제 스킬 사용
         protected override void OnDelayEnd()
         {
@@ -100,6 +104,15 @@ namespace PROJECT3D
 
         // 실제 스킬 내용. 자식이 반드시 재정의
         protected abstract void Use(Vector3 aimDirection);
+
+        // 새로 추가 : 시전 중 솟는 지형에 밀려났을 때 (벽에 부딪힌 것과 같게 처리). 몸이 움직이는 스킬만 재정의
+        public virtual void OnBlocked() { }
+
+        // 새로 추가 : 특화 3차 진화 (진화하면 달라지는 스킬만 IsEvolved를 확인)
+        public void SetEvolved()
+        {
+            IsEvolved = true;
+        }
 
         #endregion
 

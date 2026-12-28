@@ -17,15 +17,17 @@ namespace PROJECT3D
         [SerializeField] private float hitHeight = 1f;          // 기둥 / 직육면체일 때만 사용 (절반 높이)
         [SerializeField] private float hitDepth = 0.5f;         // 직육면체일 때만 사용 (앞뒤 절반 두께)
         [SerializeField] private ParticleEffect impactEffect;   // 맞은 자리에 터뜨릴 이펙트 (없으면 생략)
+        [SerializeField] private bool impactAlongAttack = false; // 새로 추가 : 켜면 피격 이펙트가 공격 방향을 따라 돈다 (베기 획처럼 방향이 있는 이펙트용)
         [SerializeField] private Color rangeGizmoColor = Color.yellow;
         
         public float HitRadius => hitRadius; // 프리팹 기본 반경 (스킬 조준 중 예상 범위 표시용)
 
         protected int damage;
+        private float lifeStealRate;             // 새로 추가 : 이번 생성의 흡혈률 (SetLifeSteal로 켠 공격만)
         protected float currentHitRadius;        // 이번 생성의 반경 (범위 증가 적용 후)
         protected float currentHitDepth;         // 이번 생성의 앞뒤 두께 (직육면체. 범위 증가 적용 후)
         private Vector3 baseScale;               // 프리팹 원래 크기 (범위 증가만큼 키워서 이펙트도 크게 보이게)
-        private float bonusRangeRate = 1f;       // 이번에 받은 범위 배율 (이어서 만드는 HitUnit에 그대로 넘긴다)
+        protected float bonusRangeRate = 1f;       // 이번에 받은 범위 배율 (이어서 만드는 HitUnit에 그대로 넘긴다)
         private float bonusDurationRate = 1f;    // 이번에 받은 지속시간 배율
 
         private List<Enemy> enemyBuffer = new List<Enemy>();               // 격자 검색 결과 (재사용)
@@ -75,6 +77,7 @@ namespace PROJECT3D
 
             this.damage = damage;
             this.owner = owner;
+            lifeStealRate = 0f; // 새로 추가 : 풀 재사용 시 이전 값 지우기
             currentHitRadius = hitRadius;
             currentHitDepth = hitDepth;          
             transform.localScale = baseScale;    // 이전에 키운 크기 되돌리기 (풀 재사용)
@@ -98,6 +101,12 @@ namespace PROJECT3D
             transform.localScale = baseScale * rangeRate;    
             bonusRangeRate = rangeRate;       
             bonusDurationRate = durationRate; 
+        }
+
+        // 새로 추가 : 흡혈 켜기 (FireHit 뒤에 부른다. 0.02 = 깎은 체력의 2%)
+        public void SetLifeSteal(float rate)
+        {
+            lifeStealRate = rate;
         }
 
         // 이 HitUnit 자리에서 다른 HitUnit을 만들기 (투사체가 맞은 자리에 폭발 범위 등)
@@ -150,8 +159,8 @@ namespace PROJECT3D
         // 한 대상에게 데미지 + 이펙트
         protected void Hit(CombatEntity target)
         {
-            if (damage > 0) CombatSystem.Instance.SendDamage(owner, target, damage, transform.position); // [변경] 데미지 0 = 밀어내기만 (최소 1 피해 · 피격 연출 · 피격 무적이 안 생기게)
-            if (impactEffect != null) ObjectPoolManager.PlayEffect(impactEffect, GetImpactPoint(target)); // 범위 중심 → 맞은 대상 표면 (범위 공격에서 이펙트가 한 자리에 겹치던 것)
+            if (damage > 0) CombatSystem.Instance.SendDamage(owner, target, damage, transform.position, lifeStealRate); // [변경] 데미지 0 = 밀어내기만 (최소 1 피해 · 피격 연출 · 피격 무적이 안 생기게)
+            if (impactEffect != null) ObjectPoolManager.PlayEffect(impactEffect, GetImpactPoint(target), impactAlongAttack ? transform.rotation : impactEffect.transform.rotation); // 범위 중심 → 맞은 대상 표면 (범위 공격에서 이펙트가 한 자리에 겹치던 것)
 
             // ApplyStun → 붙어 있는 부가 효과(IHitEffect) 전부 적용 (스턴 등)
             for (int i = 0; i < hitEffects.Length; i++)

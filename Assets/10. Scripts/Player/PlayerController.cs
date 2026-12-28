@@ -30,6 +30,16 @@ namespace PROJECT3D
         public UnitSkill UnitESkill => eSkill;               // E 스킬 (HUD 쿨타임 표시용)
         public UnitSkill UnitQSkill => qSkill;               // Q 스킬 (HUD 쿨타임 표시용)
         public PassiveSkill Passive { get; private set; }    // 새로 추가 : 패시브 (HUD 쿨타임 표시용)
+        // ===== 새로 추가 : 특화로 바뀌는 스킬 =====
+        public SkillDef  ESkillDef  { get; private set; }    // 지금 E 스킬 데이터 (HUD 아이콘용)
+        public SkillDef  QSkillDef  { get; private set; }
+        public SkillDef  PassiveDef { get; private set; }
+        public bool      IsQLocked  { get; private set; }    // Q가 아직 잠겨 있는지
+        public event System.Action OnSkillsChanged;          // 스킬이 바뀌었을 때 (HUD 갱신)
+        private SpecDef  pendingSpec;                        // 아직 적용 안 한 특화 (시전 중에 바뀌면 끝난 뒤에 적용)
+        private int      pendingStage;                       // 적용할 단계
+        private int      appliedStage = 1;                   // 지금 적용된 단계
+        // ===== 새로 추가 끝 =====
         public bool      IsAiming   => aimingSkill != null;  // 조준 중인지 (조준점 UI(PlayerInfoUI)가 확인)
 
         // 내부 설정 : 스킬 / 조준
@@ -58,6 +68,7 @@ namespace PROJECT3D
         private void Update()
         {
             if (WorldClock.Instance.IsPaused) return;
+            UpdateSpec(); // 새로 추가
             UpdateMovement();
             UpdateCameraRotate();
             UpdateSkillInput();
@@ -92,37 +103,31 @@ namespace PROJECT3D
             if(player.unitDef == null) Debug.LogWarning($"[PlayerController] unitDef가 null임");
             UnitDef def = player.unitDef;
 
-            if (def.ESkill == null || def.ESkill.UnitSkill == null)
-            {
-                if(def.ESkill == null) Debug.Log($"[PlayerController] def.Eskill이 null임");
-                else if(def.ESkill.UnitSkill == null) Debug.Log($"[PlayerController] def.Eskill.UnitSkill이 null임");
-            }
-            else
-            {
-                eSkill = Instantiate(def.ESkill.UnitSkill, SkillPivot);
-                eSkill.Init(def.ESkill);
-            }
+            // [변경] 스킬 만들기를 함수로 (특화로 바꿀 때 같이 쓴다)
+            ReplaceESkill(def.ESkill);
 
-            if (def.QSkill == null || def.QSkill.UnitSkill == null)
-            {
-                if(def.QSkill == null) Debug.Log($"[PlayerController] def.QSkill이 null임");
-                else if(def.QSkill.UnitSkill == null) Debug.Log($"[PlayerController] def.QSkill.UnitSkill이 null임");
-            }
-            else
-            {
-                qSkill = Instantiate(def.QSkill.UnitSkill, SkillPivot);
-                qSkill.Init(def.QSkill);
-            }
+            // 특화가 있는 캐릭터는 3차까지 Q가 잠긴다
+            IsQLocked = TableLoader.Instance.SpecTable.HasSpec(def.ID);
+            if (IsQLocked) qSkill = null;
+            else ReplaceQSkill(def.QSkill);
 
-            // 패시브 스킬 (표에 패시브 프리팹이 있을 때만)
-            if (def.PassiveSkill != null && def.PassiveSkill.Passive != null)
-            {
-                PassiveSkill passive = Instantiate(def.PassiveSkill.Passive, SkillPivot);
-                passive.Init(player, def.PassiveSkill);
-                Passive = passive; // 새로 추가
-            }
+            ReplacePassive(def.PassiveSkill); // 패시브 스킬 (표에 패시브 프리팹이 있을 때만)
+
+            player.OnPushedOut += HandlePushedOut; // 새로 추가 : 솟는 지형에 밀려나면 시전 중인 스킬에 알린다
 
             LockCursor();
+        }
+
+        #endregion
+
+        #region 특화
+
+        // 새로 추가 : 특화 단계 적용 예약 (SpecManager가 부른다)
+        //  - 선택창이 열린 순간 스킬이 나가는 중일 수 있어서, 시전이 끝난 뒤 UpdateSpec에서 바꾼다
+        public void ApplySpec(SpecDef spec, int stage)
+        {
+            pendingSpec = spec;
+            pendingStage = stage;
         }
 
         #endregion
@@ -151,6 +156,83 @@ namespace PROJECT3D
         #endregion
 
         #region 내부 설정
+
+        // ===== 새로 추가 : 특화 / 스킬 교체 =====
+        #region 특화 / 스킬 교체
+
+        private void UpdateSpec()
+        {
+            if (appliedStage >= pendingStage || IsCasting) return;
+            if (IsAiming) EndAim(); // 조준하던 스킬이 사라질 수 있어서 조준부터 끝낸다
+
+            // 2차 : E / 패시브 교체
+            if (appliedStage < 2)
+            {
+                ReplaceESkill(pendingSpec.ESkill);
+                ReplacePassive(pendingSpec.Passive);
+            }
+
+            // 3차 : E / 패시브 진화 + Q 해금
+            if (pendingStage >= 3)
+            {
+                if (eSkill != null) eSkill.SetEvolved();
+                if (Passive != null) Passive.SetEvolved();
+                IsQLocked = false;
+                ReplaceQSkill(pendingSpec.QSkill);
+            }
+
+            appliedStage = pendingStage;
+            OnSkillsChanged?.Invoke();
+        }
+
+        private void ReplaceESkill(SkillDef def)
+        {
+            ESkillDef = def;
+            eSkill = CreateSkill(def, eSkill);
+        }
+
+        private void ReplaceQSkill(SkillDef def)
+        {
+            QSkillDef = def;
+            qSkill = CreateSkill(def, qSkill);
+        }
+
+        // 표에 프리팹이 없으면 쓰던 스킬 그대로 (인스펙터에 넣은 테스트용 스킬)
+        private UnitSkill CreateSkill(SkillDef def, UnitSkill oldSkill)
+        {
+            if (def == null || def.UnitSkill == null)
+            {
+                Debug.LogWarning("[PlayerController] 스킬 데이터 또는 프리팹이 없습니다");
+                return oldSkill;
+            }
+
+            // 씬에 만들어진 스킬만 지운다 (인스펙터에 넣은 프리팹은 지우면 안 된다)
+            if (oldSkill != null && oldSkill.gameObject.scene.IsValid()) Destroy(oldSkill.gameObject);
+
+            UnitSkill skill = Instantiate(def.UnitSkill, SkillPivot);
+            skill.Init(def);
+            return skill;
+        }
+
+        private void ReplacePassive(SkillDef def)
+        {
+            PassiveDef = def;
+            if (def == null || def.Passive == null) return;
+
+            if (Passive != null) Destroy(Passive.gameObject);
+            Passive = Instantiate(def.Passive, SkillPivot);
+            Passive.Init(Player, def);
+        }
+
+        // 솟는 지형에 밀려났을 때 : 시전 중인 스킬은 벽에 부딪힌 것과 같게 처리한다
+        private void HandlePushedOut()
+        {
+            if (eSkill != null && eSkill.IsCasting) eSkill.OnBlocked();
+            if (qSkill != null && qSkill.IsCasting) qSkill.OnBlocked();
+        }
+
+        #endregion
+        // ===== 새로 추가 끝 =====
 
         #region 입력 / 이동
 

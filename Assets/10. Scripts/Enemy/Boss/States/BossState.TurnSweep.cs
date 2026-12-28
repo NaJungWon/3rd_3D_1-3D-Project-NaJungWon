@@ -14,9 +14,6 @@ namespace PROJECT3D
     //      → 데미지는 약하게, 바깥으로 밀어낸다 (붙어서 패턴 피하며 계속 때리는 것 방지)
     public class BossTurnSweepState : BossPatternState
     {
-        private static readonly int TURN_L = Animator.StringToHash("Turn90L");
-        private static readonly int TURN_R = Animator.StringToHash("Turn90R");
-
         [Header("발동 조건")]
         [SerializeField] private float triggerAngle = 60f; // 정면에서 이 각도 넘게 벗어나면 (옆 / 뒤). [변경] 쿨타임 조건 삭제 (휴식마다 한 번 검사)
         [SerializeField] private float triggerDistance = 10f; // [변경] 다시 추가 : 이 거리 안에 붙어 있을 때만 (멀면 회전 공격 없이 다음 패턴)
@@ -53,7 +50,7 @@ namespace PROJECT3D
         {
             // 시작 순간 대상 쪽 각도로 회전 방향 · 목표 고정 (도는 중에 대상이 움직여도 그대로)
             float angle = Controller.GetTargetAngle();
-            int turnHash = angle >= 0f ? TURN_R : TURN_L;
+            int turnHash = angle >= 0f ? BossAnimatorKeys.TurnR : BossAnimatorKeys.TurnL;
             Quaternion startRotation = Controller.transform.rotation;
             Quaternion endRotation = startRotation * Quaternion.Euler(0f, angle, 0f);
 

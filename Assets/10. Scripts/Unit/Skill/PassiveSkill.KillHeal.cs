@@ -25,12 +25,12 @@ namespace PROJECT3D
         #region UnityMethod
 
         // 새로 추가 : 쿨타임은 게임 시간으로 (일시정지 중에는 안 흐른다)
-        private void Update()
+        protected virtual void Update() // [변경] 자식(광전사)이 이어서 쓴다
         {
             if (cooldownTimer > 0f) cooldownTimer -= WorldClock.Instance.DeltaTime;
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy() // [변경]
         {
             if (Owner != null) Owner.OnKill -= HandleKill;
         }
@@ -57,10 +57,15 @@ namespace PROJECT3D
             killCount++;
             if (killCount < killsToHeal) return;
 
-            int heal = Mathf.Max(1, Mathf.RoundToInt(Owner.Stat.unitStat.MaxHp * healRate));
-            Owner.Stat.ApplyHeal(heal);
+            Owner.Stat.ApplyHeal(GetHealAmount()); // [변경] 회복량 계산을 함수로
             killCount = 0;
             cooldownTimer = Cooldown;
+        }
+
+        // 새로 추가 : 한 번에 회복하는 양 (기본 = 최대 체력 비율)
+        protected virtual int GetHealAmount()
+        {
+            return Mathf.Max(1, Mathf.RoundToInt(Owner.Stat.unitStat.MaxHp * healRate));
         }
 
         #endregion

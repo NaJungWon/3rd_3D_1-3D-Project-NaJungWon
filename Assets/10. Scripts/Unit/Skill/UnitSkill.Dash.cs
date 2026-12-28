@@ -72,8 +72,14 @@ namespace PROJECT3D
             Vector3 lookDirection = dashDirection;
             lookDirection.y = 0f;
             if (lookDirection.sqrMagnitude > 0.01f) Owner.transform.rotation = Quaternion.LookRotation(lookDirection);
-            SetDashState(true); // 무적 + 중력 끄기
+            SetDashState(true); // 중력 끄기
             StartDashHit();     // 이펙트 + 판정 → 범위 공격 하나로
+        }
+
+        // 새로 추가 : 솟는 지형에 밀려나면 벽에 부딪힌 것처럼 멈춘다
+        public override void OnBlocked()
+        {
+            if (isDashing) EndDash();
         }
 
         #endregion
@@ -97,19 +103,16 @@ namespace PROJECT3D
         {
             isDashing = false;
             IsCasting = false;
-            SetDashState(false); // 무적 해제 + 중력 다시 켜기
+            SetDashState(false); // 중력 다시 켜기
 
             // 범위 공격 판정 끝 (따라가기도 멈춰서, 남은 이펙트는 멈춘 자리에서 마저 재생 후 풀로)
             if (dashHit != null) dashHit.Finish();
             dashHit = null;
         }
 
-        // 돌진 중 상태 : 무적 켜기/끄기 + 중력 끄기/켜기
+        // 돌진 중 상태 : 중력 끄기/켜기 // [변경] 무적은 부모(UnitSkill)의 IsCasting이 처리
         private void SetDashState(bool isDash)
         {
-            Player player = Owner as Player;
-            if (player != null) player.IsInvincible = isDash; // 돌진 중에는 데미지를 받지 않는다
-
             if (ownerMovement != null) ownerMovement.SetUseGravity(isDash == false); // 돌진 중에는 중력 X
         }
 

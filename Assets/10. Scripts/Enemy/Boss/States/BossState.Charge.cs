@@ -13,9 +13,6 @@ namespace PROJECT3D
     //  - 애니메이션 : Idle(준비) · Run(돌진)
     public class BossChargeState : BossPatternState
     {
-        private static readonly int IDLE     = Animator.StringToHash("Idle");
-        private static readonly int RUN      = Animator.StringToHash("Run");
-
         [SerializeField] private float fadeTime = 0.15f; // [변경] 갈래 고르기 값(jumpRate · 점프 거리)은 BossJumpSlamState로
 
         [Header("직선 돌진")]
@@ -89,7 +86,7 @@ namespace PROJECT3D
             Quaternion endRotation = Quaternion.LookRotation(direction);
 
             // 준비 : 범위표시가 차오르는 동안 돌진 방향으로 몸을 돌린다 (앞 절반 동안)
-            Controller.PlayAnim(IDLE, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.Idle, fadeTime);
             float ready = readyTime / PatternSpeed; // [변경] 발악 때 빨라진다
             float speed = dashSpeed * PatternSpeed; // [변경]
             float waited = 0f;
@@ -109,7 +106,7 @@ namespace PROJECT3D
             Controller.SetUnstoppable(true);
             Controller.IsAttacking = true; // 새로 추가 : 준비(범위표시)가 끝났다 → 돌진 동안은 경직으로 안 끊김
             Controller.PatternMoveSpeed = speed; // [변경] dashSpeed → speed (발악 배율) 바닥 높이도 돌진 속도에 맞춰 따라간다 (안 하면 걷기 속도 기준이라 내리막에서 허공에 뜬다)
-            await Controller.PlayAnimAsync(RUN, fadeTime, token);
+            await Controller.PlayAnimAsync(BossAnimatorKeys.Run, fadeTime, token);
             dashHit = Controller.SpawnHit(dashHitPrefab, body.position, direction, dashDamageRate) as SummonHit;
             if (RushWind != null) RushWind.Play(IsRage); // 새로 추가 : 몸 중심에서 바람이 뒤로 스친다 (발악 = 화염 폭풍)
             if (dashHit != null) dashHit.SetDuration(length / Mathf.Max(speed, 0.01f)); // [변경] dashSpeed → speed
@@ -132,7 +129,7 @@ namespace PROJECT3D
             Controller.SetUnstoppable(false);
             Controller.IsAttacking = false; // 새로 추가 : 돌진 뒤 쉬는 동안은 다시 경직 가능
             Controller.PatternMoveSpeed = 0f;
-            Controller.PlayAnim(IDLE, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.Idle, fadeTime);
             await Controller.WaitSecondsAsync(dashRestTime / PatternSpeed, token); // [변경] 발악 배율
             return typeof(BossIdleState);
         }

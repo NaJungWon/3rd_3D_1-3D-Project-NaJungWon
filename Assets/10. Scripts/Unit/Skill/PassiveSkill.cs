@@ -12,6 +12,8 @@ namespace PROJECT3D
         protected Player   Owner { get; private set; } // 패시브 주인
         protected SkillDef Def   { get; private set; } // 스킬 표 데이터
 
+        protected bool     IsEvolved { get; private set; } // 새로 추가 : 특화 3차로 진화했는지
+
         // 새로 추가 : 쿨타임이 있는 패시브만 재정의 (HUD 패시브 칸 원형 덮개). 기본 = 쿨타임 없음
         public virtual float Cooldown       => 0f;
         public virtual float CooldownRemain => 0f;
@@ -23,6 +25,12 @@ namespace PROJECT3D
             Owner = owner;
             Def = def;
             OnInit();
+        }
+
+        // 새로 추가 : 특화 3차 진화
+        public void SetEvolved()
+        {
+            IsEvolved = true;
         }
 
         // 자식이 이벤트 연결 등 시작 처리

@@ -10,15 +10,7 @@ namespace PROJECT3D
     //  - [변경] 날고 있으면 : 맞고 → 바닥으로 추락 → 쿵 → 바닥에서 downTime 동안 무방비 → 다시 이륙 → Idle
     public class BossStaggerState : BossState
     {
-        private static readonly int GET_HIT = Animator.StringToHash("GetHit1");
         // [변경] FLY_GET_HIT(FlyStationaryGetHit) 삭제 : 공중 경직은 추락으로
-
-        // ===== 새로 추가 : 공중 경직 (추락) 애니메이션 =====
-        private static readonly int FLY_HIT_FALL = Animator.StringToHash("FlyStationaryGetHitToFalling"); // 맞고 떨어지기 시작
-        private static readonly int FALLING      = Animator.StringToHash("Falling");                      // 떨어지는 중 (반복)
-        private static readonly int LAND_HIT     = Animator.StringToHash("GetHit2");                      // 바닥에 부딪혀 휘청
-        private static readonly int IDLE         = Animator.StringToHash("Idle");                         // 바닥에서 무방비
-        // ===== 새로 추가 끝 =====
 
         [SerializeField] private float fadeTime = 0.1f;
 
@@ -52,8 +44,8 @@ namespace PROJECT3D
                 return;
             }
 
-            await Controller.PlayAnimAsync(GET_HIT, fadeTime, token);
-            await Controller.WaitAnimAsync(GET_HIT, 1f, token);
+            await Controller.PlayAnimAsync(BossAnimatorKeys.GetHit, fadeTime, token);
+            await Controller.WaitAnimAsync(BossAnimatorKeys.GetHit, 1f, token);
         }
 
         // 새로 추가 : 끊겨도(사망 · 페이즈 전환) 높이 잠금이 남지 않게
@@ -68,7 +60,7 @@ namespace PROJECT3D
             await FallToGroundAsync(token); // [변경] 추락 → 쿵 부분을 분리 (페이즈 전환도 같이 쓴다)
 
             // 무방비
-            Controller.PlayAnim(IDLE, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.Idle, fadeTime);
             await Controller.WaitSecondsAsync(downTime, token);
 
             // 다시 이륙 (공중 페이즈일 때만. 그사이 페이즈가 바뀌었으면 그대로 바닥)
@@ -84,7 +76,7 @@ namespace PROJECT3D
             // 추락 : 높이는 이 상태가 직접 (바닥 맞추기 잠금). 비행은 바로 끈다 → 이후 높이 기준은 바닥
             Controller.SetFlying(false);
             Controller.IsHeightLocked = true;
-            await Controller.PlayAnimAsync(FLY_HIT_FALL, fadeTime, token);
+            await Controller.PlayAnimAsync(BossAnimatorKeys.FlyHitFall, fadeTime, token);
 
             bool isFallingPlayed = false;
             float speed = 0f;
@@ -95,10 +87,10 @@ namespace PROJECT3D
                 waited += deltaTime;
 
                 // 맞는 모션이 끝났는데 아직 공중이면 떨어지는 모션으로
-                if (isFallingPlayed == false && Controller.GetAnimTime(FLY_HIT_FALL) >= 1f)
+                if (isFallingPlayed == false && Controller.GetAnimTime(BossAnimatorKeys.FlyHitFall) >= 1f)
                 {
                     isFallingPlayed = true;
-                    Controller.PlayAnim(FALLING, fadeTime);
+                    Controller.PlayAnim(BossAnimatorKeys.Falling, fadeTime);
                 }
 
                 speed = Mathf.Min(speed + fallGravity * deltaTime, fallMaxSpeed);
@@ -118,8 +110,8 @@ namespace PROJECT3D
             Controller.IsHeightLocked = false;
 
             // 쿵 → 휘청
-            await Controller.PlayAnimAsync(LAND_HIT, fadeTime, token);
-            await Controller.WaitAnimAsync(LAND_HIT, 1f, token);
+            await Controller.PlayAnimAsync(BossAnimatorKeys.LandHit, fadeTime, token);
+            await Controller.WaitAnimAsync(BossAnimatorKeys.LandHit, 1f, token);
         }
         // ===== 새로 추가 끝 =====
     }

@@ -3097,6 +3097,8 @@ MonoBehaviour:
   preferMaxDistance: 10
   outOfRangeRate: 0.3
   blockedWeightRate: 1
+  missBonus: 1
+  maxMiss: 3
   canStagger: 0
   fadeTime: 0.2
   aimTime: 1

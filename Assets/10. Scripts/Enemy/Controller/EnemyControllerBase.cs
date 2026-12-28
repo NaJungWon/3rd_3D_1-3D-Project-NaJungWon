@@ -460,6 +460,7 @@ namespace PROJECT3D
             EnemyRegistry.RemoveRising();
             EnemyRegistry.Register(Enemy);
             SpawnRiseDone = true;
+            Enemy.NotifyAppeared(); // 새로 추가 : 중간보스 체력 바 등에 알림
         }
 
         #endregion

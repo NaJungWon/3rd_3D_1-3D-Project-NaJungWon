@@ -15,11 +15,6 @@ namespace PROJECT3D
     //  - 애니메이션 : TakeOff → Glide → FlyToLanding
     public class BossJumpSlamState : BossPatternState
     {
-        private static readonly int IDLE     = Animator.StringToHash("Idle");
-        private static readonly int TAKE_OFF = Animator.StringToHash("TakeOff");
-        private static readonly int GLIDE    = Animator.StringToHash("Glide");
-        private static readonly int LANDING  = Animator.StringToHash("FlyToLanding");
-
         [Header("점프 거리")]
         [SerializeField] private float jumpMinDistance = 10f; // 이 거리보다 멀 때만 후보에 든다 (최대 거리 없음 : 멀수록 오래 난다)
         [SerializeField] private float fadeTime = 0.15f;
@@ -72,11 +67,11 @@ namespace PROJECT3D
 
             // 도약 준비 : TakeOff 애니가 takeOffTime이 될 때까지 착지 쪽으로 몸을 돌린다
             Controller.SetUnstoppable(true);
-            await Controller.PlayAnimAsync(TAKE_OFF, fadeTime, token);
+            await Controller.PlayAnimAsync(BossAnimatorKeys.TakeOff, fadeTime, token);
             float waited = 0f;
             while (waited < 5f) // 안전장치 : 상태 이름이 틀렸을 때 영원히 기다리지 않게
             {
-                float time = Controller.GetAnimTime(TAKE_OFF);
+                float time = Controller.GetAnimTime(BossAnimatorKeys.TakeOff);
                 if (time >= takeOffTime) break;
                 if (time >= 0f) body.rotation = Quaternion.Slerp(startRotation, endRotation, time / takeOffTime);
 
@@ -98,7 +93,7 @@ namespace PROJECT3D
             // 포물선 비행 : 높이는 이 패턴이 직접 (바닥 맞추기 잠금)
             Controller.IsHeightLocked = true;
             if (RushWind != null) RushWind.Play(IsRage); // 새로 추가 : 날아가는 방향으로 바람이 뒤로 스친다 (발악 = 화염 폭풍)
-            Controller.PlayAnim(GLIDE, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.Glide, fadeTime);
             bool isLandingPlayed = false;
             float t = 0f;
             while (t < 1f)
@@ -113,7 +108,7 @@ namespace PROJECT3D
                 {
                     isLandingPlayed = true;
                     Controller.PatternAnimSpeedRate = landingAnimSpeed; // 착지 애니만 빠르게
-                    Controller.PlayAnim(LANDING, fadeTime);
+                    Controller.PlayAnim(BossAnimatorKeys.FlyLanding, fadeTime);
                 }
                 await UniTask.Yield(PlayerLoopTiming.Update, token);
             }
@@ -124,9 +119,9 @@ namespace PROJECT3D
             Controller.IsAttacking = false; // 새로 추가 : 착지했다 → 착지 후 휴식(딜 타이밍)은 경직 가능
 
             // 빠르게 재생한 착지 애니가 끝나면 배속을 되돌리고 대기 자세로
-            await Controller.WaitAnimAsync(LANDING, 1f, token);
+            await Controller.WaitAnimAsync(BossAnimatorKeys.FlyLanding, 1f, token);
             Controller.PatternAnimSpeedRate = 1f;
-            Controller.PlayAnim(IDLE, fadeTime);
+            Controller.PlayAnim(BossAnimatorKeys.Idle, fadeTime);
 
             await Controller.WaitSecondsAsync(landRestTime / PatternSpeed, token); // 발악 배율
             return typeof(BossIdleState);

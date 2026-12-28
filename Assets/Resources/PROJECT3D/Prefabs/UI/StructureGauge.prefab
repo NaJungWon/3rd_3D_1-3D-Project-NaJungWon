@@ -99,6 +99,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.StructureGaugeUI
   panel: {fileID: 6238090749344544012}
   fill: {fileID: 8782340704527442925}
+  gaugeBar: {fileID: 3206964745187935964}
   label: {fileID: 6948603823495083062}
 --- !u!1 &6238090749344544012
 GameObject:

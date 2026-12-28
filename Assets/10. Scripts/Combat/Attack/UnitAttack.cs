@@ -118,6 +118,20 @@ namespace PROJECT3D
         // 공격속도 : 공격 공속(초당 횟수) × 주인 공속 배율
         protected float GetAttackSpeed() => AttackStat.AttackSpeed * OwnerStat.AttackSpeed;
 
+        // [변경] UnitSkill에서 옮김 (대검도 사용) : 공속이 오른 비율 (지금 공속 / 캐릭터 기본 공속). 처음에는 직업과 상관없이 1
+        protected float GetAttackSpeedRate()
+        {
+            if (OwnerStat.AttackSpeed <= 0f) return 1f;
+
+            Player player = Owner as Player;
+            if (player == null || player.StatHandler == null) return OwnerStat.AttackSpeed; // 플레이어가 아니면 지금 공속 그대로
+
+            float baseAttackSpeed = player.StatHandler.ChrStat.AttackSpeed; // 캐릭터 기본 공속 (테이블 값)
+            if (baseAttackSpeed <= 0f) return OwnerStat.AttackSpeed;
+
+            return OwnerStat.AttackSpeed / baseAttackSpeed;
+        }
+
         // 투사체 개수 : 공격 개수 + 주인 추가 개수
         protected int GetProjectileCount() => AttackStat.ProjectileCount + OwnerStat.ProjectileCount;
 

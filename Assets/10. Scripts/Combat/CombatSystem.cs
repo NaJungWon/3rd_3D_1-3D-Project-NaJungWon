@@ -46,7 +46,9 @@ namespace PROJECT3D
                 {
                     case InGameEvent.EventType.Combat:
                         var combatEvent = inGameEvent as CombatEvent;
+                        int hpBefore = GetHp(combatEvent.Receiver); // 새로 추가
                         inGameEvent.Receiver.TakeDamage(combatEvent);
+                        ApplyLifeSteal(combatEvent, hpBefore); // 새로 추가
                         OnCombatEvent?.Invoke(combatEvent);
                         break;
                     case InGameEvent.EventType.Heal:
@@ -68,7 +70,7 @@ namespace PROJECT3D
         #region 외부 설정
 
         // 데미지 보내기 창구
-        public void SendDamage(CombatEntity sender, CombatEntity receiver, int damage, Vector3 hitPosition)
+        public void SendDamage(CombatEntity sender, CombatEntity receiver, int damage, Vector3 hitPosition, float lifeStealRate = 0f) // [변경] 흡혈률
         {
             if (sender == null || receiver == null)
             {
@@ -90,6 +92,7 @@ namespace PROJECT3D
             combatEvent.Damage = damage;
             combatEvent.HitPosition = hitPosition;
             combatEvent.IsCritical = isCritical; // 새로 추가
+            combatEvent.LifeStealRate = lifeStealRate; // 새로 추가
 
             AddInGameEvent(combatEvent);
         }
@@ -98,6 +101,28 @@ namespace PROJECT3D
         {
             inGameEventQueue.Enqueue(inGameEvent);
         }
+
+        #endregion
+
+        #region 내부 설정
+
+        // ===== 새로 추가 : 흡혈 =====
+        // 맞기 전 체력 - 맞은 뒤 체력 = 실제로 깎은 체력 (몹 체력을 넘는 피해는 세지 않는다)
+        private void ApplyLifeSteal(CombatEvent combatEvent, int hpBefore)
+        {
+            if (combatEvent.LifeStealRate <= 0f) return;
+            if (combatEvent.Sender is Player player == false) return;
+
+            int lostHp = hpBefore - GetHp(combatEvent.Receiver);
+            if (lostHp > 0) player.ApplyLifeSteal(lostHp * combatEvent.LifeStealRate);
+        }
+
+        private int GetHp(IDamageable target)
+        {
+            if (target is CombatEntity entity) return entity.BaseStat.Hp;
+            return 0;
+        }
+        // ===== 새로 추가 끝 =====
 
         #endregion
     }

@@ -19,8 +19,6 @@ namespace PROJECT3D
     [RequireComponent(typeof(BossController))]
     public class BossIntro : MonoBehaviour
     {
-        private static readonly int ROAR = Animator.StringToHash("RoarSpreadFire");
-
         [Header("카메라")]
         [SerializeField] private CinemachineCamera introCamera; // 보스 자식 IntroCamera (평소에는 꺼 둔다)
         [SerializeField] private int activePriority = 100;      // 연출 중 Priority (플레이어 카메라보다 크게)
@@ -113,8 +111,8 @@ namespace PROJECT3D
                 if (introCamera != null) introCamera.transform.localPosition = cameraBase;
 
                 // 3. 포효 ([변경] 발광(rageGlow.Flash) 삭제 : 몸에 불붙는 연출은 발악 포효에서만)
-                await controller.PlayAnimAsync(ROAR, roarFadeTime, token);
-                await controller.WaitAnimAsync(ROAR, pushTiming, token);
+                await controller.PlayAnimAsync(BossAnimatorKeys.Roar, roarFadeTime, token);
+                await controller.WaitAnimAsync(BossAnimatorKeys.Roar, pushTiming, token);
 
                 // 4. 세계 재개 + 밀어내기 + 카메라 복귀 시작
                 ResumeWorld();
@@ -131,7 +129,7 @@ namespace PROJECT3D
                 // 5. 카메라가 다 돌아올 때까지 (포효도 마저) // [변경] 조작은 이미 풀려 있다
                 float restTime = Mathf.Max(0f, blendOutTime - unlockDelay); // [변경] 위에서 기다린 만큼 빼기
                 await UniTask.Delay(TimeSpan.FromSeconds(restTime), DelayType.UnscaledDeltaTime, PlayerLoopTiming.Update, token);
-                await controller.WaitAnimAsync(ROAR, 1f, token);
+                await controller.WaitAnimAsync(BossAnimatorKeys.Roar, 1f, token);
             }
             catch (OperationCanceledException)
             {

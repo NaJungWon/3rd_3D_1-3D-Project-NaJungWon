@@ -202,6 +202,7 @@ namespace PROJECT3D
             if (effect == null) return;
 
             effect.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            effect.transform.localScale = explodeEffect.transform.localScale * bonusRangeRate; // 새로 추가 : 범위 증가만큼 이펙트도 판정과 같이 커진다 (풀 재사용 때도 원래 크기에서 다시 계산)
             if (effect.TryGetComponent(out ParticleSpinDirection spin)) spin.SetDirection(effectSpin); // 새로 추가 : 회전 방향
             effect.gameObject.SetActive(true);
 
