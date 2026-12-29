@@ -36,35 +36,9 @@ namespace PROJECT3D
             {
                 // 노린 방향에서 i번째 각도만큼 돌린 방향 (i = 0이면 노린 방향 그대로)
                 Vector3 direction = Quaternion.Euler(0f, angleStep * i, 0f) * aimDirection;
-                HitUnit hit = FireSlash(prefab, direction, damage);
+                HitUnit hit = FireTiltedHit(prefab, direction, ApplyRangeBonus(spawnDistance), damage); // [변경] FireSlash → 부모(UnitAttack) 공용 (광전사 E도 같이 쓴다)
                 if (hit != null) hit.SetLifeSteal(lifeStealRate);
             }
-        }
-
-        // direction 쪽으로 한 번 벤다
-        // 몸(BodyPivot) 기울기를 따라 벤다 : 경사면에서는 베는 면도 바닥 경사에 맞춰 기운다 (판정 Cube도 같이)
-        private HitUnit FireSlash(SummonHit prefab, Vector3 direction, int damage) // [변경] 프리팹 / 데미지를 받는다
-        {
-            Vector3 bodyUp = GetBodyUp();
-
-            // 수평 조준 방향을 기울어진 바닥 면에 눕힌다 (오르막이면 앞이 들리고, 내리막이면 앞이 내려간다)
-            Vector3 tiltedDirection = Vector3.ProjectOnPlane(direction, bodyUp);
-            if (tiltedDirection.sqrMagnitude < 0.01f) tiltedDirection = direction; // 거의 수직 (일어날 일은 거의 없음)
-            tiltedDirection.Normalize();
-
-            Vector3 center = Owner.HitCenter + tiltedDirection * ApplyRangeBonus(spawnDistance); // 기울어진 방향으로 생성
-
-            HitUnit hit = FireHit(prefab, center, tiltedDirection, damage);
-            if (hit != null) hit.transform.rotation = Quaternion.LookRotation(tiltedDirection, bodyUp); // 좌우 기울기까지 몸과 같게
-            return hit;
-        }
-
-        // 몸(BodyPivot)의 위쪽 = 지금 바닥 기울기 (BodyTilt가 기울인다). 없으면 똑바로 위
-        private Vector3 GetBodyUp()
-        {
-            Player player = Owner as Player;
-            if (player == null || player.BodyPivot == null) return Vector3.up;
-            return player.BodyPivot.up;
         }
 
         #endregion

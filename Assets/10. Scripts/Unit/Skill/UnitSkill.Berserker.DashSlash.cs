@@ -7,6 +7,7 @@ namespace PROJECT3D
     //  - 진화(3차) : 휘두르기 대신 난도질(짧은 간격 여러 타) → 마지막 타에 밀어내면서 X자 검기를 네 방향으로 날린다
     //    (참격마다 짧게 밀고, 크게 미는 것은 마지막 타만 : 처음부터 크게 밀면 적이 범위 밖으로 나가 뒤 타수가 빗나간다)
     //  - 벽에 막히거나 솟는 지형에 밀려나면 그 자리에서 휘두른다 (돌진 모션은 최소 시간만큼 항상 나온다)
+    //  - 휘두르기 / 난도질 / 검기는 몸(BodyPivot) 기울기를 따라 나간다 (평지에서는 수평)
     //  - 시전 중 무적은 부모(UnitSkill)의 IsCasting이 처리
     public class BerserkerDashSlashSkill : UnitSkill
     {
@@ -37,6 +38,7 @@ namespace PROJECT3D
         [SerializeField] private float        waveStartDistance = 2f;   // 몸에서 이만큼 바깥에서 출발
         [SerializeField] private LayerMask    wallMask;                 // 출발 지점이 벽 너머면 그 방향은 쏘지 않는다
         private const int WaveCount = 4;
+        private const float GroundCheckDistance = 3f; // 돌진 중 몸 중심에서 아래로 바닥을 찾는 거리 (더 멀면 공중으로 보고 똑바로 선다)
 
         // 내부 설정
         private CharacterController   ownerController;
@@ -46,6 +48,7 @@ namespace PROJECT3D
         private SummonHit flurryHit;      // 이번 난도질 범위
         private HashSet<CombatEntity> waveTargets = new HashSet<CombatEntity>(); // 네 검기가 같이 쓰는 맞힌 목록 (검기가 커서 가까운 적이 겹쳐 맞지 않게)
         private Vector3   dashDirection;  // 돌진 방향
+        private Vector3   flurryForward;  // 난도질 앞 방향 (수평. 난도질 중에 몸이 돌아도 그대로)
         private float     remainDistance; // 남은 돌진 거리
         private float     phaseTimer;     // 지금 단계가 지난 시간
         private bool      isBlocked;      // 막혔는지 (이동만 멈춘다)
@@ -61,6 +64,7 @@ namespace PROJECT3D
             if (phase == Phase.Dash) UpdateDash();
             else if (phase == Phase.Flurry)
             {
+                TiltFlurryHit();
                 if (phaseTimer >= flurryFinishDelay) FinishFlurry();
             }
             else if (phaseTimer >= swingTime) EndSkill();
@@ -120,8 +124,17 @@ namespace PROJECT3D
                 if ((Owner.transform.position - before).magnitude < step * 0.5f) isBlocked = true;
             }
 
+            UpdateDashTilt();
+
             bool isArrived = isBlocked || remainDistance <= 0f;
             if (isArrived && phaseTimer >= minDashTime) Arrive();
+        }
+
+        // 돌진 중에도 몸을 발밑 경사에 맞춘다 → 도착하자마자 나가는 참격이 도착한 자리의 경사를 따른다
+        private void UpdateDashTilt()
+        {
+            bool isGround = Physics.Raycast(Owner.HitCenter, Vector3.down, out RaycastHit hit, GroundCheckDistance, wallMask, QueryTriggerInteraction.Ignore);
+            ownerMovement.SetGroundNormal(isGround && hit.normal.y > 0.5f ? hit.normal : Vector3.up);
         }
 
         // 도착 : 2차는 휘두르기, 3차는 난도질
@@ -138,14 +151,21 @@ namespace PROJECT3D
         private void StartSwing()
         {
             phase = Phase.Swing;
-            FireHit(swingPrefab, Owner.HitCenter, Owner.transform.forward, Mathf.RoundToInt(GetDamage() * swingDamageRatio));
+            FireTiltedHit(swingPrefab, Owner.transform.forward, 0f, Mathf.RoundToInt(GetDamage() * swingDamageRatio));
         }
 
         private void StartFlurry()
         {
             phase = Phase.Flurry;
-            flurryHit = FireHit(flurryPrefab, Owner.HitCenter, Owner.transform.forward, GetFlurryDamage()) as SummonHit;
+            flurryForward = Owner.transform.forward;
+            flurryHit = FireTiltedHit(flurryPrefab, flurryForward, 0f, GetFlurryDamage()) as SummonHit;
             if (flurryHit != null) flurryHit.SetDuration(flurryTime); // 타수 고정 (지속시간 증가로 늘지 않게)
+        }
+
+        // 난도질은 몸을 따라다니므로 기울기도 계속 맞춘다
+        private void TiltFlurryHit()
+        {
+            if (flurryHit != null) flurryHit.transform.rotation = Quaternion.LookRotation(TiltToBody(flurryForward), GetBodyUp());
         }
 
         // 마지막 타 : 밀어내기 + 네 방향 검기
@@ -156,7 +176,7 @@ namespace PROJECT3D
             StopFlurryHit();
 
             Vector3 forward = Owner.transform.forward;
-            FireHit(flurryFinishPrefab, Owner.HitCenter, forward, GetFlurryDamage());
+            FireTiltedHit(flurryFinishPrefab, forward, 0f, GetFlurryDamage());
             FireWaves(forward);
         }
 
@@ -181,8 +201,8 @@ namespace PROJECT3D
             for (int i = 0; i < WaveCount; i++)
             {
                 Vector3 direction = Quaternion.Euler(0f, 360f / WaveCount * i, 0f) * forward;
-                if (Physics.Raycast(Owner.HitCenter, direction, waveStartDistance, wallMask, QueryTriggerInteraction.Ignore)) continue;
-                HitUnit wave = FireHit(wavePrefab, Owner.HitCenter + direction * waveStartDistance, direction, damage);
+                if (Physics.Raycast(Owner.HitCenter, TiltToBody(direction), waveStartDistance, wallMask, QueryTriggerInteraction.Ignore)) continue;
+                HitUnit wave = FireTiltedHit(wavePrefab, direction, waveStartDistance, damage);
                 if (wave is NonTargetHit nonTarget) nonTarget.ShareHitTargets(waveTargets);
             }
         }

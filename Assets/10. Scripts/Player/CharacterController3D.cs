@@ -97,6 +97,11 @@ namespace PROJECT3D
 
             // 몸 기울기 (공중이면 똑바로)
             if (IsGrounded == false) groundNormal = Vector3.up;
+            UpdateBodyTilt(); // [변경] 메서드로 분리
+        }
+
+        private void UpdateBodyTilt()
+        {
             // 조준 중에는 똑바로 선다 (카메라는 경사를 따라 안 기울어서, 몸만 기울면 조준 자세 / 어깨 카메라가 화면과 어긋난다)
             Vector3 tiltNormal = isAimFacing ? Vector3.up : groundNormal;
             if (bodyTilt != null) bodyTilt.SetGroundNormal(tiltNormal);
@@ -136,6 +141,13 @@ namespace PROJECT3D
         {
             useGravity = isOn;
             velocity.y = 0f; // 끌 때는 떠 있던 속도를 지우고, 켤 때는 멈춘 상태에서 다시 떨어지기 시작
+        }
+
+        // 새로 추가 : 중력을 끈 동안(돌진)에는 위 Update가 기울기를 안 정해서, 바닥 방향을 밖에서 넣어 준다 (공중이면 Vector3.up)
+        public void SetGroundNormal(Vector3 normal)
+        {
+            groundNormal = normal;
+            UpdateBodyTilt();
         }
 
         public void RequestJump()

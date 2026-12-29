@@ -227,6 +227,32 @@ namespace PROJECT3D
             return hit;
         }
 
+        // 새로 추가 (Slash에서 옮김) : 몸 기울기를 따라 만든다. 몸 중심에서 direction(수평) 쪽으로 distance만큼 떨어진 곳
+        //  - 판정과 이펙트가 같이 기운다. 평지에서는 수평
+        protected HitUnit FireTiltedHit(HitUnit prefab, Vector3 direction, float distance, int damage)
+        {
+            Vector3 tiltedDirection = TiltToBody(direction);
+            HitUnit hit = FireHit(prefab, Owner.HitCenter + tiltedDirection * distance, tiltedDirection, damage);
+            if (hit != null) hit.transform.rotation = Quaternion.LookRotation(tiltedDirection, GetBodyUp()); // 좌우 기울기까지 몸과 같게
+            return hit;
+        }
+
+        // 수평 방향을 기울어진 몸의 바닥 면에 눕힌다 (오르막이면 앞이 들리고, 내리막이면 앞이 내려간다)
+        protected Vector3 TiltToBody(Vector3 direction)
+        {
+            Vector3 tiltedDirection = Vector3.ProjectOnPlane(direction, GetBodyUp());
+            if (tiltedDirection.sqrMagnitude < 0.01f) tiltedDirection = direction; // 거의 수직 (일어날 일은 거의 없음)
+            return tiltedDirection.normalized;
+        }
+
+        // 몸(BodyPivot)의 위쪽 = 지금 바닥 기울기 (BodyTilt가 기울인다). 없으면 똑바로 위
+        protected Vector3 GetBodyUp()
+        {
+            Player player = Owner as Player;
+            if (player == null || player.BodyPivot == null) return Vector3.up;
+            return player.BodyPivot.up;
+        }
+
         #endregion
 
         #region Gizmo설정
