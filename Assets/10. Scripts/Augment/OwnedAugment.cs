@@ -21,7 +21,11 @@
             MaxLevel = TableLoader.Instance.AugmentLevelTable.GetMaxLevel(def.ID);
             Level = 0;
             IsArousal = false;
-            if (Weapon != null) Weapon.SetMainStat(def.MainStat);
+            if (Weapon != null)
+            {
+                Weapon.SetMainStat(def.MainStat);
+                Weapon.SetTargeting(def.Targeting); // 새로 추가
+            }
             LevelUp(); // 1레벨로 시작
         }
 

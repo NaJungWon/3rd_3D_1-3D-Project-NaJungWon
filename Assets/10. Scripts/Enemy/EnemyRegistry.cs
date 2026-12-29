@@ -18,7 +18,7 @@ namespace PROJECT3D
 
         // 내부 설정
         private static readonly Dictionary<Vector2Int, List<Enemy>> cells = new Dictionary<Vector2Int, List<Enemy>>(); // 칸 좌표 → 그 칸에 있는 몹들
-        private static List<Enemy> nearestBuffer = new List<Enemy>(); // FindNearest 후보 (매번 new 하지 않고 재사용)
+        private static List<Enemy> nearestBuffer = new List<Enemy>(); // FindNearest / FindBest 후보 (매번 new 하지 않고 재사용)
 
         // 등록된 몹 중 '몹 위치(피벗)에서 피격 원통의 가장 먼 모서리까지' 가장 긴 거리.
         // 격자는 피벗 위치로 나뉘어 있어서, 공격 판정 때 이만큼 넉넉하게 후보를 가져와야
@@ -185,6 +185,36 @@ namespace PROJECT3D
             }
 
             return nearest;
+        }
+
+        // 새로 추가 : center에서 radius 안의 적 중 기준(targeting) 점수가 가장 높은 몹. 점수가 같으면 가까운 몹. 없으면 null.
+        //  - 위치(피벗)가 아니라 몸(피격 원통)이 닿는지로 찾는다 → 몸이 큰 보스는 피벗이 멀어도 잡힌다
+        //  - exclude에 든 몹(이미 고른 몹 등)은 건너뛴다
+        public static Enemy FindBest(Vector3 center, float radius, HashSet<CombatEntity> exclude, ITargetingStrategy targeting)
+        {
+            FindHitTargets(center, radius, HitShape.Sphere, 0f, ref nearestBuffer); // 죽은 몹은 여기서 빠진다
+
+            Enemy best = null;
+            float bestScore = float.NegativeInfinity;
+            float bestDistance = float.MaxValue;
+
+            for (int i = 0; i < nearestBuffer.Count; i++)
+            {
+                Enemy enemy = nearestBuffer[i];
+                if (exclude != null && exclude.Contains(enemy)) continue;
+
+                float score = targeting.GetScore(enemy, center);
+                if (score < bestScore) continue;
+
+                float distance = (enemy.transform.position - center).sqrMagnitude;
+                if (score == bestScore && distance >= bestDistance) continue; // 동점이면 가까운 쪽
+
+                best = enemy;
+                bestScore = score;
+                bestDistance = distance;
+            }
+
+            return best;
         }
 
         #endregion

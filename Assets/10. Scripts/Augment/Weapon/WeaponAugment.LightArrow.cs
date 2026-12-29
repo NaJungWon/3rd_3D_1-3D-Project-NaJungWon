@@ -4,7 +4,7 @@ using UnityEngine.Serialization; // 새로 추가 : FormerlySerializedAs
 namespace PROJECT3D
 {
     // 빛의 화살 : 약한 화살을 아주 빠르게 쏜다
-    //  - 범위 안에 적이 있으면 가장 가까운 적을 쫓아가는 화살(TargetingHit), 없으면 쏘지 않는다
+    //  - 범위 안에 적이 있으면 타겟팅 기준(표)에 맞는 적을 쫓아가는 화살(TargetingHit), 없으면 쏘지 않는다
     //  - 투사체 증가 효과는 화살 수 대신 공속으로 받는다 (추가 투사체 1개 = 공속 +projectileSpeedBonus)
     //  - 진화하면 공속이 크게 빨라진다
     //  - 기본 데미지 / 공격력 계수(damageRatio)는 낮게 두고 공속으로 밸런스를 맞춘다 (계수는 프리팹 인스펙터)

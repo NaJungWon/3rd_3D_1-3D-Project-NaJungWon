@@ -201,12 +201,6 @@ namespace PROJECT3D
             CombatSystem.Instance.SendDamage(Owner, target, damage, target.HitCenter);
         }
 
-        // 범위(범위 증가 적용) 안 가장 가까운 적. 타겟팅 / 적 위치 소환의 대상 고르기. 없으면 null
-        protected Enemy FindTarget(float baseRange)
-        {
-            return EnemyRegistry.FindNearest(Owner.transform.position, ApplyRangeBonus(baseRange), null);
-        }
-
         // HitUnit 생성 (발사 위치에서)
         protected HitUnit FireHit(HitUnit prefab, Vector3 direction, int damage)
         {

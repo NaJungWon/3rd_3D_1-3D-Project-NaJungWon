@@ -33,7 +33,7 @@ namespace PROJECT3D
                 // 조준 방향에서 i번째 각도만큼 돌린 방향 (i = 0이면 조준 방향 그대로)
                 Vector3 flatDirection = Quaternion.Euler(0f, angleStep * i, 0f) * aimDirection;
 
-                // 첫 번째 구체 = 가장 가까운 적. 나머지 = 자기 방향 칸(±angleStep/2) 안의 가장 가까운 적 (없으면 바깥쪽 수평 직진)
+                // 첫 번째 구체 = 타겟팅 기준(표)에 맞는 적. 나머지 = 자기 방향 칸(±angleStep/2) 안의 가장 가까운 적 (없으면 바깥쪽 수평 직진)
                 Enemy boltTarget = target;
                 if (i > 0) boltTarget = FindTargetInDirection(flatDirection, angleStep * 0.5f);
                 FireBolt(flatDirection, boltTarget);

@@ -58,6 +58,7 @@ namespace PROJECT3D
                 def.Sprite = sprite;
                 def.Type = dto.Type;
                 def.WeaponTrait = dto.WeaponTrait;
+                def.Targeting = dto.Targeting;
                 def.OwnerUnitID = dto.OwnerUnitID;
                 def.MainStat = dto.MainStat;
                 def.NeedArousal = dto.NeedArousal;

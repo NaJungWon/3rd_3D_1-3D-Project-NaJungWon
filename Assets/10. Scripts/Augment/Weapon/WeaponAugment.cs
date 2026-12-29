@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace PROJECT3D
 {
@@ -19,6 +20,7 @@ namespace PROJECT3D
 
         // 내부 설정 : 공격
         private float timer;        // 다음 공격까지 지난 시간
+        private ITargetingStrategy targeting = TargetingFactory.Get(TargetingType.Nearest); // 새로 추가 : 누구를 먼저 노릴지 (증강 표 Targeting)
         private bool  isUnitWeapon; // 유닛 전용 증강 여부 (증강 표 OwnerUnitID가 -1이 아니면 전용)
 
         #region UnityMethod
@@ -74,6 +76,12 @@ namespace PROJECT3D
             levelData = data;
             SetAttackStat(data.AugmentLevelStat); // 부모가 이 수치로 데미지/공속/범위를 계산
             OnLevelChanged();
+        }
+
+        // 새로 추가 : 타겟팅 기준 (증강 표 Targeting)
+        public void SetTargeting(TargetingType type)
+        {
+            targeting = TargetingFactory.Get(type);
         }
 
         public void SetUnitWeapon(bool isUnit)
@@ -136,8 +144,15 @@ namespace PROJECT3D
 
         #region 조준
 
+        // [변경] 부모(UnitAttack)에서 옮김 (무기증강만 쓴다) : 가장 가까운 적 → 이 무기의 타겟팅 기준에 맞는 적
+        // 범위(범위 증가 적용) 안에 없으면 null. exclude = 이미 고른 적 (없으면 null)
+        protected Enemy FindTarget(float baseRange, HashSet<CombatEntity> exclude = null)
+        {
+            return EnemyRegistry.FindBest(Owner.transform.position, ApplyRangeBonus(baseRange), exclude, targeting);
+        }
+
         // 기본 공격 조준
-        // 범위(searchRange, 범위 증가 적용) 안 가장 가까운 적 쪽, 없으면 캐릭터 정면. 수평 방향만
+        // 범위(searchRange, 범위 증가 적용) 안 타겟팅 기준에 맞는 적 쪽, 없으면 캐릭터 정면. 수평 방향만
         protected Vector3 GetTargetOrForwardDirection()
         {
             return GetFlatDirectionTo(FindTarget(searchRange)); // 방향 계산을 아래로 분리 (마법사 전격이 찾은 대상을 같이 쓰려고)
