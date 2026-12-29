@@ -2,6 +2,7 @@ ID	Name	PrefabKey	SpriteKey	Type	OwnerUnitID	MainStat	NeedArousal	Special	Value	
 0	검기	PROJECT3D/Prefabs/Augment/Weapon_Slash	PROJECT3D/Sprites/Weapon/Sprite_Slash	Weapon	0	Damage	None	None	0	Nearest	Firepower	검기를 휘둘러 벤다	
 1	전격	PROJECT3D/Prefabs/Augment/Weapon_WizardBolt	PROJECT3D/Sprites/Weapon/Sprite_WizardBolt	Weapon	1	Damage	ProjectileCount	None	0	Strongest	Firepower	관통하는 전격 구체를 날린다	구체에 맞은 적이 감전되어<br>여러 번 멈칫한다
 10	대검	PROJECT3D/Prefabs/Augment/Weapon_Berserker_GreatSword	PROJECT3D/Sprites/Weapon/Sprite_Slash	Weapon	0	Damage	None	None	0	Nearest	Firepower	느리지만 강한 X자 베기	
+11	검방	PROJECT3D/Prefabs/Augment/Weapon_Gladiator_SwordShield	PROJECT3D/Sprites/Weapon/Sprite_Slash	Weapon	0	Damage	None	None	0	Nearest	Utility	방어력도 피해가 되는 베기	
 100	바운스	PROJECT3D/Prefabs/Augment/Weapon_Bounce	PROJECT3D/Sprites/Weapon/Sprite_Bounce	Weapon	-1	Damage	Damage	None	0	Weakest	Utility	적 사이를 튕기는 투사체	투사체가 더 빨라지고<br>끝없이 튕긴다
 101	빛의 화살	PROJECT3D/Prefabs/Augment/Weapon_LightArrow	PROJECT3D/Sprites/Weapon/Sprite_LightArrow	Weapon	-1	Damage	AttackSpeed	None	0	Strongest	Firepower	적을 쫓는 화살을 연사한다	화살을 훨씬 빠르게 연사한다
 102	빙결 마법	PROJECT3D/Prefabs/Augment/Weapon_IceMagic	PROJECT3D/Sprites/Weapon/Sprite_IceMagic	Weapon	-1	Damage	CritChance	None	0	Nearest	Control	관통하는 얼음 투사체	얼음에 맞은 적이<br>잠시 얼어붙는다
@@ -10,5 +11,6 @@ ID	Name	PrefabKey	SpriteKey	Type	OwnerUnitID	MainStat	NeedArousal	Special	Value	
 202	치명타		PROJECT3D/Sprites/Stat/critical img	Ability	-1	CritChance	None	None	0	None	None	치명타 확률 증가	
 203	공격 속도		PROJECT3D/Sprites/Stat/atk speed	Ability	-1	AttackSpeed	None	None	0	None	None	공격 속도 증가	
 204	투사체		PROJECT3D/Sprites/Stat/projectile img	Ability	-1	ProjectileCount	None	None	0	None	None	투사체 수 증가	
+205	방어력		PROJECT3D/Sprites/Stat/defence img	Ability	-1	Defense	None	None	0	None	None	방어력 증가	
 300	회복		PROJECT3D/Sprites/Stat/hp img	Special	-1	None	None	Heal	25	None	None	최대 체력의 25% 회복	
 301	골드		PROJECT3D/Sprites/Stat/gold img	Special	-1	None	None	Gold	150	None	None	골드 150 획득	

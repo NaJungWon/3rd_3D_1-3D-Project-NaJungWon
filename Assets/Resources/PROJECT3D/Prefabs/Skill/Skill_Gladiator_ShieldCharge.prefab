@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8333721317715021555
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5325307118038196170}
+  - component: {fileID: 4284047751230167472}
+  m_Layer: 0
+  m_Name: Skill_Gladiator_ShieldCharge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5325307118038196170
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8333721317715021555}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4284047751230167472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8333721317715021555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0adb9cade0caec44d9426de3d865193c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.GladiatorShieldChargeSkill
+  mainStat: 3
+  damageRatio: 1
+  defenseRatio: 1
+  animationSlot: 2
+  useAnimationTiming: 1
+  animationTiming: 0.3
+  attackDelay: 0
+  drawRangeGizmo: 1
+  rangeGizmoColor: {r: 0, g: 1, b: 1, a: 1}
+  aimDistance: 100
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 3072
+  aimEnemyDistance: 40
+  isAimSkill: 1
+  chargeDistance: 8
+  chargeSpeed: 20
+  minChargeTime: 0.15
+  finishTime: 0.3
+  airUpAngle: 20
+  landSlamAngle: 35
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 3072
+  wallWidth: 5
+  wallOffset: 1.2
+  wallHalfHeight: 1.5
+  blockSpace: 0.2
+  heavyResist: 0.5
+  wallVisualPrefab: {fileID: 3940297061630097872, guid: 4085c0d2bfa54b84380b8be00891dd81, type: 3}
+  shieldAmount: 40
+  shieldDefenseRatio: 1
+  shieldTime: 4
+  slamDamageRatio: 0.5
+  slamDefenseRatio: 1
+  slamEffect: {fileID: 7852770809334117282, guid: ba89acf131dc73c4eb7ccf8924101c8f, type: 3}
+  landPushPrefab: {fileID: 2624748949766545574, guid: b8b2ba9d9ed752643bd8c45bdd15baa1, type: 3}
+  bashPrefab: {fileID: 5022661282682634762, guid: 62fe74a0e6281ae439c807c2ef69fd04, type: 3}
+  bashHalfDepth: 2
+  landBashPrefab: {fileID: 5845813420522495003, guid: 92ae21704cc218d4385f5685281e9664, type: 3}
+  bashDamageRatio: 1.5
+  armorDown: 20
+  armorDownTime: 4

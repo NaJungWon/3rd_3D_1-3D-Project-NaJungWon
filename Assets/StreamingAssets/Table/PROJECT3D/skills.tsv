@@ -8,3 +8,6 @@ ID	Name	PrefabKey	IconKey	MaxHp	HealthRegeneration	Damage	Cooldown	Defense	Speed
 10	돌진 베기	PROJECT3D/Prefabs/Skill/Skill_Berserker_DashSlash	PROJECT3D/Sprites/Skill/Warrior_Dash	0	0	30	6	0	0	0	0	0	0	0	0	0	돌진해서 적을 치고, 도착하면 주변을 크게 휘둘러 밀어낸다
 11	도약 내려찍기	PROJECT3D/Prefabs/Skill/Skill_Berserker_LeapSlam	PROJECT3D/Sprites/Skill/Warrior_Slash	0	0	100	30	0	0	0	0	0	0	0	0	0	높이 뛰어올라 노린 곳을 내려찍는다
 12	피의 분노	PROJECT3D/Prefabs/Skill/Passive_Berserker	""	0	0	0	8	0	0	0	0	0	0	0	0	0	적을 10마리 처치하면 공격력의 150%를 회복한다 (쿨타임 8초). 체력이 낮을수록 공격력이 증가한다
+13	방패 돌진	PROJECT3D/Prefabs/Skill/Skill_Gladiator_ShieldCharge	PROJECT3D/Sprites/Skill/Warrior_Dash	0	0	20	7	0	0	0	0	0	0	0	0	0	보호막을 얻고, 방패로 적을 밀고 간다. 벽에 박힌 적은 추가 피해를 받는다
+14	불굴의 방패	PROJECT3D/Prefabs/Skill/Skill_Gladiator_Fortress	PROJECT3D/Sprites/Skill/Warrior_Slash	0	0	8	30	0	0	0	0	0	0	0	0	0	보호막을 두르고 주변 적에게 계속 피해를 준다
+15	검투사의 긍지	PROJECT3D/Prefabs/Skill/Passive_Gladiator	""	0	0	0	0	0	0	0	0	0	0	0	0	0	방어력에 비례해 공격력이 증가한다. 보호막이 있는 동안 방어력이 증가한다
