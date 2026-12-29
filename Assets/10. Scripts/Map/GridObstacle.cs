@@ -39,17 +39,20 @@ namespace PROJECT3D
                 Debug.LogError("격자맵이 없어 장애물을 반영하지 못했습니다.", this);
                 yield break;
             }
-            PushOutUnits(); // 새로 추가 : 막기 전에 (막힌 뒤에는 빈 칸 판정이 달라진다)
-            grid.BlockArea(Area);
-            blocking.Add(this); // 새로 추가
-
             // 새로 추가 : 돌진 몹이 부딪쳤으면 조금 솟다가 부서진다
+            // [변경] 밀어내기보다 먼저 확인 : 어차피 부서지므로 아무도 밀어내지 않고 칸도 막지 않는다
+            CheckCrash();
             if (isCrashed)
             {
+                DisableBlockColliders();
                 yield return new WaitForSeconds(crashBreakDelay);
                 Remove();
                 yield break;
             }
+
+            PushOutUnits(); // 새로 추가 : 막기 전에 (막힌 뒤에는 빈 칸 판정이 달라진다)
+            grid.BlockArea(Area);
+            blocking.Add(this); // 새로 추가
 
             if (riseTime > 0f) yield return new WaitForSeconds(riseTime);
             grid.RebakeArea(Area);
@@ -114,8 +117,7 @@ namespace PROJECT3D
         // [변경] virtual (부서지는 벽은 조각을 흩뿌리고 나중에 끈다)
         public virtual void Remove()
         {
-            foreach (Collider obstacleCollider in GetComponentsInChildren<Collider>())
-                obstacleCollider.enabled = false;
+            DisableBlockColliders(); // [변경] 함수로 분리
             ReleaseArea(); // [변경] 목록 제외 · 검사 취소 · 다시 굽기 → ReleaseArea로 묶음
             Destroy(gameObject);
         }
@@ -123,6 +125,13 @@ namespace PROJECT3D
         #endregion
 
         #region 자식 공용
+
+        // [변경] Remove에서 분리 : 길을 막는 콜라이더를 끈다
+        protected virtual void DisableBlockColliders()
+        {
+            foreach (Collider obstacleCollider in GetComponentsInChildren<Collider>())
+                obstacleCollider.enabled = false;
+        }
 
         // 새로 추가 : 칸 막기를 끝낸다 (목록에서 빼고, 솟기 대기 검사 취소, 영역 다시 굽기)
         //  다시 굽기 전에 칸을 막던 콜라이더는 부르는 쪽이 꺼 둔다
@@ -138,6 +147,20 @@ namespace PROJECT3D
 
         #region 내부 설정
 
+        // [변경] PushOutUnits에서 분리 : 돌진 몹이 부딪쳤는지
+        private void CheckCrash()
+        {
+            Bounds searchArea = Area;
+            searchArea.Expand(crashSearchRange * 2f); // 바로 앞에서 달려오는 돌진 몹까지 찾는다
+            EnemyRegistry.FindInArea(searchArea, ref enemyBuffer);
+            for (int i = 0; i < enemyBuffer.Count; i++)
+            {
+                Enemy enemy = enemyBuffer[i];
+                if (enemy.Stat.IsDead || enemy.Resist >= 1f) continue;
+                if (enemy.Controller is IObstacleCrasher crasher && crasher.TryCrash(this)) isCrashed = true;
+            }
+        }
+
         // 새로 추가 : 영역 안의 몹 · 플레이어를 영역 밖 가장 가까운 빈 칸으로 (목표 지점 방식)
         //  - 저항은 무시한다. Resist 1(보스)만 밀지 않는다 → 보스는 ObstacleBreaker로 지형을 부순다
         //  - 영역 위로 높이 떠 있는 공중몹은 건드리지 않는다
@@ -149,23 +172,16 @@ namespace PROJECT3D
             int maxRadius = Mathf.CeilToInt(Mathf.Max(area.size.x, area.size.z) / grid.cellSize) + extraSearchRadius;
 
             // 1. 몹
-            Bounds searchArea = area;
-            searchArea.Expand(crashSearchRange * 2f); // [변경] 바로 앞에서 달려오는 돌진 몹까지 찾는다 (다른 몹은 아래에서 영역 안만 밀어낸다)
-            EnemyRegistry.FindInArea(searchArea, ref enemyBuffer);
+            EnemyRegistry.FindInArea(area, ref enemyBuffer); // [변경] 돌진 몹 확인은 CheckCrash로 옮김
             for (int i = 0; i < enemyBuffer.Count; i++)
             {
                 Enemy enemy = enemyBuffer[i];
                 if (enemy.Stat.IsDead || enemy.Resist >= 1f) continue;
 
-                // 새로 추가 : 돌진 몹은 밀지 않고 부딪친 것으로 처리
-                if (enemy.Controller is IObstacleCrasher crasher && crasher.TryCrash(this))
-                {
-                    isCrashed = true;
-                    continue;
-                }
-
                 if (enemy.Controller != null && enemy.Controller.IsUnstoppable) continue; // 새로 추가 : 돌진 중인 몹은 밀지 않는다 (돌진이 지형을 부수고 멈춘다)
                 if (TryGetPushOutPosition(enemy.transform.position, area, topY, maxRadius, out Vector3 target) == false) continue;
+                enemy.NotifyWallHit(true); // 새로 추가 : 방패에 밀리던 / 날아가던 적이면 벽꿍
+                if (enemy.Stat.IsDead) continue;
                 enemy.Push.StartTo(enemy.transform.position, target, pushOutDuration);
             }
 

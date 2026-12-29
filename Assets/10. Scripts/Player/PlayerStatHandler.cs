@@ -89,6 +89,13 @@ namespace PROJECT3D
             Recalculate();
         }
 
+        // 새로 추가 : 스킬 / 패시브의 고정 상승치 합을 통째로 바꾼다 (보호막 중 방어력 +20 등)
+        public void SetSkillStat(StatClass total)
+        {
+            SkillStat.CopyFrom(total);
+            Recalculate();
+        }
+
         // 새로 추가 : 패시브 · 증강의 영구 % 합을 통째로 바꾼다 (얻거나 잃을 때 합을 다시 만들어 넣기)
         public void SetPercentStat(StatClass total)
         {

@@ -112,6 +112,8 @@ namespace PROJECT3D
             if (Enemy.Push.IsActive)
             {
                 UpdatePush(WorldClock.Instance.DeltaTime);
+                if (Enemy.Stat.IsDead) return; // 새로 추가 : 벽꿍으로 죽었으면 끝
+                if (Enemy.Push.IsActive == false) Enemy.SetWallSlam(null); // 새로 추가 : 밀림이 끝나면 벽꿍도 없앤다
                 IsMoving = false;
                 EnemyRegistry.UpdateCell(Enemy);
                 UpdateAnimation();
@@ -495,6 +497,26 @@ namespace PROJECT3D
                 return;
             }
 
+            if (MoveByPieces(step)) return; // [변경] 조각 이동을 MoveByPieces로 분리 (방패 돌진도 같이 쓴다)
+            Enemy.Push.Stop();
+            Enemy.NotifyWallHit(false); // 새로 추가 : 벽꿍
+        }
+
+        // 새로 추가 : 스킬이 붙잡은 몹을 옮긴다 (방패 돌진). 지형에 막히면 막힌 자리에 두고 false
+        public bool TryCarry(Vector3 step)
+        {
+            step.y = 0f;
+            bool isMoved = MoveByPieces(step);
+            EnemyRegistry.UpdateCell(Enemy);
+            return isMoved;
+        }
+
+        // [변경] UpdatePush에서 분리 : 한 번에 칸을 건너뛰지 않게 잘게 나눠 옮긴다. 막히면 false
+        private bool MoveByPieces(Vector3 step)
+        {
+            float length = step.magnitude;
+            if (length <= 0f) return true;
+
             float maxPiece = MapGrid.Grid.CellSize * 0.4f; // 한 조각은 칸 크기의 절반보다 작게
             int pieceCount = Mathf.CeilToInt(length / maxPiece);
             Vector3 piece = step / pieceCount;
@@ -502,13 +524,10 @@ namespace PROJECT3D
             for (int i = 0; i < pieceCount; i++)
             {
                 Vector3 next = transform.position + piece;
-                if (CanPushTo(next) == false)
-                {
-                    Enemy.Push.Stop();
-                    return;
-                }
+                if (CanPushTo(next) == false) return false;
                 transform.position = next;
             }
+            return true;
         }
 
         // 새로 추가 : 밀려서 next로 가도 되는지 (같은 칸이면 허용)

@@ -13,6 +13,7 @@ namespace PROJECT3D
         [SerializeField] private Image hpBar;       // Image Type = Filled
         [SerializeField] private TMP_Text hpText;
         [SerializeField] private HealthBarTrail hpTrail; // 새로 추가 : 잔상 · 저체력 테두리 (없으면 예전처럼 바로 채움)
+        [SerializeField] private RectTransform shieldBar; // 새로 추가 : 체력바 위에 겹치는 보호막 구간 (체력바의 자식)
 
         [Header("아이콘 칸")]
         [SerializeField] private HudSlotUI passiveSlot;
@@ -38,7 +39,10 @@ namespace PROJECT3D
             int maxHp = player.Stat.unitStat.MaxHp;
             if (hpTrail != null) hpTrail.SetValue(hp, maxHp);          // [변경] 잔상 바가 메인 바까지 그린다
             else if (maxHp > 0) hpBar.fillAmount = (float)hp / maxHp;
-            hpText.SetText($"{hp} / {maxHp}");
+            int shield = player.Shield.Total; // 새로 추가
+            UpdateShieldBar(hp, maxHp, shield);
+            if (shield > 0) hpText.SetText($"{hp} / {maxHp} (+{shield})"); // 새로 추가
+            else hpText.SetText($"{hp} / {maxHp}");
 
             // 스킬 쿨타임
             for (int i = 0; i < skills.Length; i++)
@@ -96,6 +100,22 @@ namespace PROJECT3D
         #endregion
 
         #region 내부 설정
+
+        // 새로 추가 : 보호막은 지금 체력 바로 오른쪽에 이어서 그린다
+        //  체력이 많아 오른쪽 자리가 모자라면 끝에 맞춰 왼쪽으로 겹친다 (체력이 가득이어도 보이게)
+        private void UpdateShieldBar(int hp, int maxHp, int shield)
+        {
+            if (shieldBar == null) return;
+
+            bool isVisible = shield > 0 && maxHp > 0;
+            if (shieldBar.gameObject.activeSelf != isVisible) shieldBar.gameObject.SetActive(isVisible);
+            if (isVisible == false) return;
+
+            float end = Mathf.Min(1f, (float)(hp + shield) / maxHp);
+            float start = Mathf.Max(0f, end - (float)shield / maxHp);
+            shieldBar.anchorMin = new Vector2(start, 0f);
+            shieldBar.anchorMax = new Vector2(end, 1f);
+        }
 
         #region 스킬 칸
 

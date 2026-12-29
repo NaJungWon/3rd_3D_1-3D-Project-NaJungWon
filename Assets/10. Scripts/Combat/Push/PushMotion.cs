@@ -13,7 +13,12 @@ namespace PROJECT3D
         private float speed;         // 지금 속도
         private float deceleration;  // 1초마다 줄어드는 속도
 
-        public bool IsActive => speed > 0f;
+        private float holdTime;      // 새로 추가 : 붙잡혀 있는 남은 시간
+
+        public bool IsActive => speed > 0f || IsHeld; // [변경] 붙잡힌 동안도 이동 / 공격을 못 한다
+
+        // 새로 추가 : 스킬이 붙잡고 직접 옮기는 중 (방패 돌진). 스스로는 움직이지 않는다
+        public bool IsHeld => holdTime > 0f;
 
         // 목표 지점 방식 (지형이 솟을 때 밖으로 밀어내기) : 이미 막힌 칸 안에서 출발하므로 격자 검사를 하지 않는다
         //  목표 칸은 GridObstacle이 갈 수 있는 칸으로 골라 준다
@@ -35,6 +40,15 @@ namespace PROJECT3D
             speed = 2f * distance / duration;
             deceleration = speed / duration;
             IgnoreBlock = false;
+            holdTime = 0f; // 새로 추가
+        }
+
+        // 새로 추가 : time초 동안 붙잡는다. 잡고 있는 스킬이 매 프레임 부르고, 스킬이 사라지면 저절로 풀린다
+        public void Hold(float time)
+        {
+            speed = 0f;
+            IgnoreBlock = false;
+            holdTime = time;
         }
 
         // 목표 지점 방식 : from → target까지 duration초에 정확히 간다 (저항 / 다른 밀림보다 우선)
@@ -49,12 +63,18 @@ namespace PROJECT3D
             speed = 2f * distance / duration;
             deceleration = speed / duration;
             IgnoreBlock = true;
+            holdTime = 0f; // 새로 추가
         }
 
         // 이번 프레임에 움직일 양 (속도는 이 안에서 줄어든다)
         public Vector3 Step(float deltaTime)
         {
             if (IsActive == false || deltaTime <= 0f) return Vector3.zero;
+            if (IsHeld) // 새로 추가
+            {
+                holdTime -= deltaTime;
+                return Vector3.zero;
+            }
 
             float nextSpeed = Mathf.Max(0f, speed - deceleration * deltaTime);
             float moved = (speed + nextSpeed) * 0.5f * deltaTime; // 평균 속도 × 시간 (프레임이 달라도 총 거리가 같게)
@@ -68,6 +88,7 @@ namespace PROJECT3D
         {
             speed = 0f;
             IgnoreBlock = false;
+            holdTime = 0f; // 새로 추가
         }
 
         #endregion

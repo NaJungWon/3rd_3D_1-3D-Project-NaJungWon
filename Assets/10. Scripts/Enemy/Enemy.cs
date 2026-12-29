@@ -49,6 +49,8 @@ namespace PROJECT3D
         // 풀이 넣어 주는 값 (프리팹 이름)
         public string Key { get; set; }
 
+        private WallSlam wallSlam; // 새로 추가 : 밀리는 동안 벽에 박히면 받을 벽꿍 (없으면 null)
+
         private EnemyDeath[] deathEffects; // 죽을 때 실행할 효과들
 
         public static event Action<Enemy> OnAnyAppeared; // 새로 추가 : 땅에서 다 올라왔을 때 (중간보스 체력 바용)
@@ -91,6 +93,7 @@ namespace PROJECT3D
             // 새로 추가 : 상태이상 초기화 + 보스 · 중간보스는 걸리는 시간 감소
             Status.Clear();
             Push.Stop(); // 새로 추가 : 밀리던 중에 풀로 돌아갔어도 다시 나올 때는 멈춘 상태
+            wallSlam = null; // 새로 추가
             bool isBossGrade = def.EnemyGrade == EnemyGrade.MiniBoss || def.EnemyGrade == EnemyGrade.Boss;
             Status.DurationRate = isBossGrade ? bossStatusDurationRate : 1f;
 
@@ -156,6 +159,25 @@ namespace PROJECT3D
             if (pushDistance <= 0.01f) return;
             Push.Start(direction, pushDistance, duration);
         }
+
+        // ===== 새로 추가 : 벽꿍 =====
+        // 지금 밀림이 끝날 때까지 벽꿍을 달아 둔다 (null이면 뗀다)
+        public void SetWallSlam(WallSlam slam)
+        {
+            wallSlam = slam;
+        }
+
+        // 밀리다가 지형에 막혔다. isTerrainRisen = 내 자리에서 지형이 솟은 경우
+        public void NotifyWallHit(bool isTerrainRisen)
+        {
+            if (wallSlam == null) return;
+
+            WallSlam slam = wallSlam;
+            wallSlam = null;
+            if (isTerrainRisen) slam.HitByRisenTerrain(this);
+            else slam.Hit(this);
+        }
+        // ===== 새로 추가 끝 =====
 
         #endregion
 

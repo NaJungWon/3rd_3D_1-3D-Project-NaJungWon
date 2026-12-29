@@ -27,6 +27,8 @@ namespace PROJECT3D
         [Header("데미지 계수")]
         [SerializeField] protected StatType mainStat = StatType.Damage; // 데미지에 쓰는 스탯 (기본 공격력)
         [SerializeField] protected float damageRatio = 1f;              // 메인스탯 계수 (1 = 100%)
+        [SerializeField] protected float defenseRatio = 0f;             // 새로 추가 : 방어력 계수 (0 = 안 씀. 검투사)
+        protected virtual float DefenseRatio => defenseRatio;           // 새로 추가 : 진화하면 바뀌는 공격이 재정의
 
         [Header("공격 애니메이션 / 시점")]
         private Animator ownerAnimator;                                            // 주인의 애니메이터 (처음 쓸 때 찾는다)
@@ -109,9 +111,9 @@ namespace PROJECT3D
             else AttackStat = stat;
         }
 
-        protected int GetDamage() // 공격력 : 공격 기본 데미지 + 주인 메인스탯 × 계수
+        protected int GetDamage() // 공격력 : 공격 기본 데미지 + 주인 메인스탯 × 계수 + 주인 방어력 × 방어력 계수
         {
-            float damage = AttackStat.Damage + OwnerStat.Get(mainStat) * damageRatio;
+            float damage = AttackStat.Damage + OwnerStat.Get(mainStat) * damageRatio + OwnerStat.Defense * DefenseRatio; // [변경] 방어력 계수
             return Mathf.RoundToInt(damage);
         }
 

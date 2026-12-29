@@ -17,6 +17,8 @@ namespace PROJECT3D
         private float distance;
         private float duration;
         private float upSpeed;
+        private Vector3 origin;  // 새로 추가 : 밀어내는 중심 (SetOrigin을 부른 때만)
+        private bool hasOrigin;  // 새로 추가
 
         #region 외부 설정
 
@@ -28,19 +30,27 @@ namespace PROJECT3D
             upSpeed = pushUpSpeed;
         }
 
+        // 새로 추가 : 이 오브젝트 대신 position에서 바깥으로 민다 (몸 앞에 만든 범위가 몸 기준으로 퍼지게 날릴 때)
+        public void SetOrigin(Vector3 position)
+        {
+            origin = position;
+            hasOrigin = true;
+        }
+
         // 풀에서 다시 꺼낼 때 인스펙터 값으로 되돌린다
         public void ResetEffect()
         {
             distance = defaultDistance;
             duration = defaultDuration;
             upSpeed = defaultUpSpeed;
+            hasOrigin = false; // 새로 추가
         }
 
         public void Apply(CombatEntity target)
         {
             if (target == null || distance <= 0f || duration <= 0f) return;
 
-            Vector3 direction = target.transform.position - transform.position;
+            Vector3 direction = target.transform.position - (hasOrigin ? origin : transform.position); // [변경] origin
             direction.y = 0f;
             if (direction.sqrMagnitude < 0.0001f) direction = transform.forward; // 정중앙에 맞으면 공격 정면으로
             target.Knockback(direction, distance, duration, upSpeed);

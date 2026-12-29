@@ -36,6 +36,7 @@ namespace PROJECT3D
         public PlayerStat        Stat         { get; set; } = new PlayerStat(); // 플레이어 스탯
         public PlayerStatHandler StatHandler  { get; private set; }             // 스탯 총합 계산기
         public override BaseStat BaseStat     => Stat;                          // 공용 스탯 (CombatEntity)
+        public ShieldHandler     Shield       { get; } = new ShieldHandler();   // 새로 추가 : 시간제 보호막
         public UnitDef           unitDef;                                       // 캐릭터 표 데이터
         public bool              IsInvincible { get; set; }                     // 무적. 켜져 있으면 데미지 x
         public int               KillCount    { get; private set; }             // 내가 죽인 몹 수
@@ -62,6 +63,7 @@ namespace PROJECT3D
         {
             UpdateHealthRegen();
             if (WorldClock.IsInitialized) Status.Tick(WorldClock.Instance.DeltaTime); // 새로 추가 : 상태이상 시간 진행 (일시정지 중에는 DeltaTime 0)
+            if (WorldClock.IsInitialized) Shield.Tick(WorldClock.Instance.DeltaTime); // 새로 추가 : 보호막 시간 진행
         }
 
         // 초당 HealthRegeneration만큼 회복. 게임 시간 기준이라 일시정지 중에는 멈춘다
@@ -108,6 +110,7 @@ namespace PROJECT3D
 
             // 새로 추가 : 상태이상 초기화 + 연속 CC 면역 (플레이어만)
             Status.Clear();
+            Shield.Clear(); // 새로 추가
             Status.CcImmuneTime = ccImmuneTime;
 
             // 새로 추가 : 밀림은 CharacterController3D가 충돌을 보며 움직인다
@@ -172,7 +175,8 @@ namespace PROJECT3D
             combatEvent.FinalDamage = damage; // 새로 추가
             hitInvincibleEndTime = WorldClock.Instance.ElapsedTime + hitInvincibleTime; // 피격 무적 시작
             if (hitFlash != null) hitFlash.Play(); // 피격 연출
-            if (Stat.ApplyDamage(damage)) Die();
+            int hpDamage = Shield.Absorb(damage); // 새로 추가 : 보호막이 먼저 막고 남은 만큼만 체력으로
+            if (Stat.ApplyDamage(hpDamage)) Die(); // [변경] damage → hpDamage
             Debug.Log($"{combatEvent.Receiver.GameObject.name} 가 {combatEvent.Sender.GameObject.name}에게 {damage}의 데미지를 받음 (방어력 전 {combatEvent.Damage})"); // [변경] 실제 피해 표시
         }
 

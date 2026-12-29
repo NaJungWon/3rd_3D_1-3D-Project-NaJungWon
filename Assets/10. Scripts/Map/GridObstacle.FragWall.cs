@@ -1,3 +1,4 @@
+using System.Collections.Generic; // 새로 추가
 using DG.Tweening;
 using UnityEngine;
 using UnluckSoftware;
@@ -102,7 +103,7 @@ namespace PROJECT3D
             isSinking = false;
 
             transform.DOKill();            // 올라오는 / 내려가는 중이면 그 자리에서 멈춤
-            blockCollider.enabled = false; // 다시 굽기 전에 꺼야 칸이 열린다
+            DisableBlockColliders();       // 다시 굽기 전에 꺼야 칸이 열린다 // [변경]
             ReleaseArea();
 
             if (fragController != null) fragController.FragAll();
@@ -112,6 +113,23 @@ namespace PROJECT3D
         #endregion
 
         #region 내부 설정
+
+        // 새로 추가 : 칸을 막는 콜라이더를 끈다. 조각은 바닥에 떨어져야 해서 켜 두고, 플레이어만 통과하게 한다
+        protected override void DisableBlockColliders()
+        {
+            blockCollider.enabled = false;
+
+            Collider[] fragments = GetComponentsInChildren<Collider>();
+            IReadOnlyList<Player> players = PlayerRegistry.All;
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (players[i].TryGetComponent(out CharacterController controller) == false) continue;
+                foreach (Collider fragment in fragments)
+                {
+                    if (fragment != blockCollider) Physics.IgnoreCollision(controller, fragment);
+                }
+            }
+        }
 
         // 유지 시간이 끝나면 칸을 열고 땅속으로 내려간다
         private void Sink()
