@@ -1,2 +1,2 @@
 ID	Name	UnitID	WeaponID	PassiveSkillID	ESkillID	QSkillID	Description	EvolveDescription
-0	광전사	0	10	12	10	11	무기 : 대검<br>E : 돌진 베기<br>패시브 : 체력이 낮을수록<br>공격력 증가	무기 : X자 베기 강화, 흡혈<br>E : 난도질, X자 검기<br>Q 해금 : 도약 내려찍기
+0	광전사	0	10	12	10	11	대검으로 크게 베고<br>돌진하는 근접 전사	대검과 E 스킬이 강화되고<br>대검이 체력을 흡수한다<br>Q 스킬이 해금된다

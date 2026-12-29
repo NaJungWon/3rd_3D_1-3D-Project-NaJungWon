@@ -19,6 +19,20 @@ namespace PROJECT3D
         [SerializeField] private GameObject newText; // 새로 추가 : 처음 고르는 증강일 때만 켜는 "New!" 표시
         [SerializeField] private Button rerollButton; // 새로 추가 : 카드 아래 리롤 버튼 (테스트용. 횟수 제한 없음)
 
+        // ===== 새로 추가 : 무기 태그 (나무 명판 = 타겟팅, 색 리본 = 무기특성) =====
+        [Header("무기 태그 (무기 카드에서만 켠다)")]
+        [SerializeField] private GameObject weaponTag;       // 명판 + 리본 + 구분선 묶음
+        [SerializeField] private HoverNoteUI targetingNote;  // 명판에 마우스를 올리면 나오는 설명 쪽지
+        [SerializeField] private Image targetingIcon;
+        [SerializeField] private TMP_Text targetingText;
+        [SerializeField] private Sprite[] targetingIcons;    // TargetingType 순서 (0번 None은 비워 둔다)
+        [SerializeField] private Image traitRibbon;
+        [SerializeField] private Image traitIcon;
+        [SerializeField] private TMP_Text traitText;
+        [SerializeField] private Sprite[] traitRibbons;      // WeaponTraitType 순서 (0번 None은 비워 둔다)
+        [SerializeField] private Sprite[] traitIcons;        // 위와 같은 순서
+        // ===== 새로 추가 끝 =====
+
         // ===== 새로 추가 : 카드 이펙트 (Eric VFX Studio 카드 이펙트) =====
         // [변경] 코드에서 만들고 크기 맞추던 방식 → 카드 프리팹 안에 미리 넣어 둔 이펙트 오브젝트를 바로 연결 (크기 / 위치 / 정렬은 프리팹에서)
         [Header("카드 이펙트 (카드 프리팹 안의 자식)")]
@@ -106,6 +120,8 @@ namespace PROJECT3D
             else
                 descriptionText.text = def.Description;
 
+            BindWeaponTag(def); // 새로 추가 : 타겟팅 / 무기특성
+
             levelText.text = GetLevelText(offer);
             if (newText != null) newText.SetActive(offer.Kind == OfferKind.New); // 새로 추가 : 카드 3장을 재사용하니 매번 켜고 끈다
 
@@ -117,6 +133,7 @@ namespace PROJECT3D
         public void SetInteractable(bool interactable)
         {
             button.interactable = interactable;
+            if (interactable == false) targetingNote.Hide(); // 새로 추가 : 카드를 고르면 쪽지도 끈다
             if (rerollButton != null) rerollButton.interactable = interactable;
         }
 
@@ -139,6 +156,38 @@ namespace PROJECT3D
         #endregion
 
         #region 카드 내용
+
+        // ===== 새로 추가 : 무기 태그 =====
+        private void BindWeaponTag(AugmentDef def)
+        {
+            targetingNote.Hide(); // 카드를 재사용하니 지난 쪽지를 끄고 시작
+
+            bool isWeapon = def.Type == AugmentType.Weapon;
+            weaponTag.SetActive(isWeapon);
+            if (isWeapon == false) return;
+
+            ITargetingStrategy targeting = TargetingFactory.Get(def.Targeting);
+            targetingIcon.sprite = targetingIcons[(int)def.Targeting];
+            targetingText.text = targeting.Name;
+            targetingNote.SetText($"{targeting.Name} 우선", targeting.Description);
+
+            traitRibbon.gameObject.SetActive(def.WeaponTrait != WeaponTraitType.None);
+            traitRibbon.sprite = traitRibbons[(int)def.WeaponTrait];
+            traitIcon.sprite = traitIcons[(int)def.WeaponTrait];
+            traitText.text = GetTraitName(def.WeaponTrait);
+        }
+
+        private string GetTraitName(WeaponTraitType trait)
+        {
+            switch (trait)
+            {
+                case WeaponTraitType.Firepower: return "화력";
+                case WeaponTraitType.Utility:   return "유틸";
+                case WeaponTraitType.Control:   return "제어";
+                default:                        return "";
+            }
+        }
+        // ===== 새로 추가 끝 =====
 
         private string GetLevelText(AugmentOffer offer)
         {
@@ -172,7 +221,28 @@ namespace PROJECT3D
                 if (result != "") result += "\n"; // [변경] 설명 없이 수치만 쓰니까 첫 줄은 줄바꿈 없이
                 result += $"{PlayerStatPanel.GetStatName(type)} {PlayerStatPanel.GetStatValueText(type, nowValue)} → {PlayerStatPanel.GetStatValueText(type, nextValue)}";
             }
+
+            if (result == "") result = GetNextChangeText(target, now); // 새로 추가 : 이번 레벨에 바뀌는 수치가 없으면 빈칸 대신
             return result;
+        }
+
+        // 새로 추가 : 이번 레벨업에 바뀌는 수치가 없을 때 (예 : 투사체 1 → 1) 언제 늘어나는지 알려준다
+        private string GetNextChangeText(OwnedAugment target, StatClass now)
+        {
+            AugmentLevelTable levelTable = TableLoader.Instance.AugmentLevelTable;
+            for (int level = target.Level + 2; level <= target.MaxLevel; level++)
+            {
+                StatClass later = levelTable.Get(target.Def.ID, level).AugmentLevelStat;
+                for (int i = 1; i < (int)StatType.Count; i++)
+                {
+                    StatType type = (StatType)i;
+                    if (Mathf.Approximately(now.Get(type), later.Get(type))) continue;
+
+                    string statName = PlayerStatPanel.GetStatName(type);
+                    return $"{statName} {PlayerStatPanel.GetStatValueText(type, now.Get(type))} 유지\nLv.{level}에 {PlayerStatPanel.GetStatValueText(type, later.Get(type))}로 증가";
+                }
+            }
+            return "";
         }
         // ===== 새로 추가 끝 =====
 
