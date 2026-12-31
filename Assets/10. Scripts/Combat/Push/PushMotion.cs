@@ -78,6 +78,7 @@ namespace PROJECT3D
 
             float nextSpeed = Mathf.Max(0f, speed - deceleration * deltaTime);
             float moved = (speed + nextSpeed) * 0.5f * deltaTime; // 평균 속도 × 시간 (프레임이 달라도 총 거리가 같게)
+            moved = Mathf.Min(moved, RemainingDistance); // 새로 추가 : 미는 시간이 한 프레임보다 짧아도 정한 거리를 넘지 않게
             speed = nextSpeed;
             if (speed <= 0f) IgnoreBlock = false;
             return direction * moved;

@@ -52,6 +52,7 @@ namespace PROJECT3D
         private WallSlam wallSlam; // 새로 추가 : 밀리는 동안 벽에 박히면 받을 벽꿍 (없으면 null)
 
         private EnemyDeath[] deathEffects; // 죽을 때 실행할 효과들
+        private Renderer[] bodyRenderers;  // 새로 추가 : 몸 렌더러들 (Rendering Layer 설정용)
 
         public static event Action<Enemy> OnAnyAppeared; // 새로 추가 : 땅에서 다 올라왔을 때 (중간보스 체력 바용)
         public static event Action<Enemy> OnAnyDied; //킬카운트, 경험치 구슬 소환용
@@ -67,6 +68,7 @@ namespace PROJECT3D
             // [변경] 피격 연출 : 프리팹에 없으면 붙인다 (몹 프리팹마다 따로 붙이지 않게)
             hitEffect = GetComponent<EnemyHitEffect>();
             if (hitEffect == null) hitEffect = gameObject.AddComponent<EnemyHitEffect>();
+            bodyRenderers = GetComponentsInChildren<Renderer>(true); // 새로 추가
         }
 
         #endregion
@@ -97,6 +99,7 @@ namespace PROJECT3D
             bool isBossGrade = def.EnemyGrade == EnemyGrade.MiniBoss || def.EnemyGrade == EnemyGrade.Boss;
             Status.DurationRate = isBossGrade ? bossStatusDurationRate : 1f;
 
+            DecalGroundLayer.ApplyEnemy(bodyRenderers); // 새로 추가 : 이펙트가 몹의 몸과 풀 / 구조물을 구분할 수 있게
             hitEffect.ResetPose(); // [변경] 움찔 중에 풀로 돌아갔어도 모델은 제자리
         }
 

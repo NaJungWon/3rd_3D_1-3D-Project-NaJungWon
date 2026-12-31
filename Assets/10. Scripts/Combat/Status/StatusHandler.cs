@@ -65,7 +65,43 @@ namespace PROJECT3D
         //  Clear에서 지우지 않는다 (설정값)
         public bool IgnoreCc { get; set; }
 
+        // 새로 추가 : 상흔 (검귀). 맞을 때마다 쌓이고, 쌓인 만큼 방어력 · 이동 속도가 줄어든다
+        //  - 다른 상태이상과 달리 DurationRate(보스 0.5배)를 받지 않는다 → 보스도 같은 시간 동안 쌓인다
+        //  - 방어력 고정 감소 / 둔화는 다른 효과와 비교해 가장 센 것 하나만 적용되는 규칙 그대로
+        public const int MaxScar = 10;
+        public int   ScarCount { get; private set; } // 지금 쌓인 상흔 수
+        public float ScarTime  { get; private set; } // 남은 시간 (새로 쌓이면 처음부터)
+        private float scarDefense; // 상흔 1개당 방어력 감소
+        private float scarSlow;    // 상흔 1개당 둔화 비율
+
         #region 외부 설정
+
+        // 새로 추가 : 상흔 쌓기
+        public void AddScar(int count, float duration, float defensePerScar, float slowPerScar)
+        {
+            if (count <= 0 || duration <= 0f) return;
+
+            ScarCount = Mathf.Min(ScarCount + count, MaxScar);
+            ScarTime = duration;
+            scarDefense = defensePerScar;
+            scarSlow = slowPerScar;
+            Refresh();
+        }
+
+        // 새로 추가 : 상흔 터뜨리기 (검귀 Q의 마지막 폭발)
+        //  - 데미지는 조금 뒤에 계산되므로, 그때까지 방어력 감소가 남아 있게 바로 지우지 않고 곧 끝나게만 한다
+        public void BurstScar()
+        {
+            ScarTime = Mathf.Min(ScarTime, 0.05f);
+        }
+
+        // 새로 추가 : 상흔 지우기
+        public void ClearScar()
+        {
+            ScarCount = 0;
+            ScarTime = 0f;
+            Refresh();
+        }
 
         // 상태이상 걸기
         //  key      : 같은 효과끼리 묶는 이름 (같은 Key면 다시 센다. 다른 Key면 따로 걸린다)
@@ -106,6 +142,13 @@ namespace PROJECT3D
         public void Tick(float deltaTime)
         {
             if (ccImmuneTimer > 0f) ccImmuneTimer -= deltaTime; // 새로 추가 : 효과가 없어도 면역 시간은 흐른다
+            // 새로 추가 : 상흔은 시간이 끝나면 한꺼번에 사라진다
+            if (ScarCount > 0)
+            {
+                ScarTime -= deltaTime;
+                if (ScarTime <= 0f) ClearScar();
+            }
+
             if (entries.Count == 0) return;
 
             for (int i = entries.Count - 1; i >= 0; i--)
@@ -136,6 +179,8 @@ namespace PROJECT3D
         {
             for (int i = entries.Count - 1; i >= 0; i--) RemoveAt(i);
             DurationRate = 1f;
+            ScarCount = 0; // 새로 추가
+            ScarTime = 0f; // 새로 추가
             ccImmuneTimer = 0f;          // 새로 추가 (CcImmuneTime은 설정값이라 그대로)
             wasCrowdControlled = false;  // 새로 추가
             Refresh();
@@ -154,6 +199,7 @@ namespace PROJECT3D
         // 새로 추가 : 디버프가 하나라도 걸려 있는지 (빙결술사 "디버프 걸린 적 피해 증폭" 등)
         public bool HasAnyDebuff()
         {
+            if (ScarCount > 0) return true; // 새로 추가
             for (int i = 0; i < entries.Count; i++)
             {
                 if (entries[i].IsActive) return true;
@@ -185,8 +231,8 @@ namespace PROJECT3D
         {
             bool stunned = false;
             bool rooted = false;
-            float strongestSlow = 0f;
-            float strongestFlat = 0f;    // 새로 추가
+            float strongestSlow = Mathf.Clamp01(ScarCount * scarSlow); // [변경] 0 → 상흔 둔화부터 비교
+            float strongestFlat = ScarCount * scarDefense;            // [변경] 0 → 상흔 방어력 감소부터 비교
             float strongestPercent = 0f; // 새로 추가
 
             for (int i = 0; i < entries.Count; i++)

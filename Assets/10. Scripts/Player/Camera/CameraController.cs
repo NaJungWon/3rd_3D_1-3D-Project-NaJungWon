@@ -71,6 +71,12 @@ namespace PROJECT3D
         private float   currentDistance; // 지금 카메라 거리 (막히면 줄었다가 천천히 돌아간다)
         private Vector3 aimCameraOffset; // 조준 카메라의 원래 위치 (피벗 기준)
 
+        // 새로 추가 : 내부 설정 : 순간이동 뒤 늦게 따라가기
+        private Vector3 pivotLocalPosition; // 회전 중심의 원래 자리
+        private Vector3 lagOffset;          // 순간이동 직후 카메라가 뒤에 남는 거리
+        private float   lagTime;            // 다 따라잡는 데 걸리는 시간
+        private float   lagTimer;
+
         // 새로 추가 : 내부 설정 : 흔들림
         private Vector3 shakeOffset;   // 지금 흔들림 (피벗 기준. z는 0)
         private Tween   shakeTween;
@@ -83,6 +89,7 @@ namespace PROJECT3D
         {
             Main = this; // 새로 추가
             currentDistance = distance;
+            pivotLocalPosition = cameraPivot.localPosition; // 새로 추가
             if (aimCameraTransform != null) aimCameraOffset = aimCameraTransform.localPosition;
 
             // 새로 추가 : 가린 나무 · 바위 반투명 (프리팹에 없으면 붙인다)
@@ -118,6 +125,14 @@ namespace PROJECT3D
             mouseDelta = mouseValue;
         }
 
+        // 새로 추가 : 카메라가 offset만큼 떨어진 곳에서 time초 동안 따라온다 (순간이동 뒤 지나온 자리가 보이게)
+        public void FollowLate(Vector3 offset, float time)
+        {
+            lagOffset = offset;
+            lagTime = time;
+            lagTimer = 0f;
+        }
+
         // 새로 추가 : 카메라 흔들림 (큰 공격 · 날아감 등). strength = 흔들리는 최대 거리(m)
         //  흔들리는 중에 더 센 요청만 새로 시작하고, 약한 요청은 무시한다 (작은 피격이 큰 흔들림을 끊지 않게)
         //  히트스톱 / 일시정지 중에도 흔들리게 실제 시간으로 돈다
@@ -150,8 +165,23 @@ namespace PROJECT3D
             angleX = Mathf.Clamp(angleX, pitchAngleMin, pitchAngleMax);
         }
 
+        // 새로 추가 : 회전 중심을 뒤에 남겨 두었다가 천천히 출발해서 따라잡는다
+        private void ApplyLag()
+        {
+            cameraPivot.localPosition = pivotLocalPosition;
+            if (lagTimer >= lagTime) return;
+
+            lagTimer += WorldClock.Instance.DeltaTime;
+            float rate = 1f - Mathf.SmoothStep(0f, 1f, lagTimer / lagTime);
+            Vector3 position = cameraPivot.position + lagOffset * rate;
+            Tile tile = MapGrid.Instance.Grid.GetTileOrNull(position);
+            if (tile != null) position.y = Mathf.Max(position.y, tile.GroundHeight + 1f); // 언덕 속으로 들어가지 않게
+            cameraPivot.position = position;
+        }
+
         private void ApplyRotation()
         {
+            ApplyLag(); // 새로 추가
             cameraPivot.rotation = Quaternion.Euler(angleX, angleY, 0f);
 
             // 벽에 막히면 캐릭터 쪽으로 붙는다 : 막힐 때는 바로 당기고 (벽 뒤가 안 보이게), 풀리면 천천히 돌아간다

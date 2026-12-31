@@ -80,7 +80,9 @@ namespace PROJECT3D
             
             // 치명타 처리
             bool isCritical = false;
-            if (UnityEngine.Random.Range(0f, 100f) < sender.BaseStat.unitStat.CritChance)
+            float critChance = sender.BaseStat.unitStat.CritChance; // [변경] 변수로 분리
+            if (sender is Player player && receiver.Status.HasAnyDebuff()) critChance += player.DebuffCritChance; // 새로 추가 : 디버프 걸린 적 추가 치명타 (검귀)
+            if (UnityEngine.Random.Range(0f, 100f) < critChance)
             {
                 isCritical = true;
                 damage = Mathf.RoundToInt(damage * critMultiplier);

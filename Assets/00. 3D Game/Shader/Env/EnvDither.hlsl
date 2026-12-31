@@ -7,8 +7,8 @@
 
 float _OccluderFade;
 
-// positionCS : 프래그먼트의 SV_POSITION (xy = 화면 픽셀 좌표)
-void EnvDitherClip(float4 positionCS)
+// positionCS : 프래그먼트의 SV_POSITION (xy = 화면 픽셀 좌표), fade : 0 = 다 보임, 1 = 다 사라짐
+void DitherClip(float4 positionCS, float fade)
 {
     // 4x4 Bayer 행렬 (0~15) : 이웃 픽셀끼리 값이 고르게 흩어져 있어 무늬가 덜 보인다
     static const float bayer[16] =
@@ -23,7 +23,13 @@ void EnvDitherClip(float4 positionCS)
     float threshold = (bayer[pixel.y * 4 + pixel.x] + 0.5) / 16.0; // 0.03 ~ 0.97
 
     // fade가 문턱값보다 크면 그 픽셀을 버린다 (fade 0 = 하나도 안 버림, 1 = 전부 버림)
-    clip(threshold - _OccluderFade);
+    clip(threshold - fade);
+}
+
+// 카메라를 가린 벽 · 지형
+void EnvDitherClip(float4 positionCS)
+{
+    DitherClip(positionCS, _OccluderFade);
 }
 
 #endif

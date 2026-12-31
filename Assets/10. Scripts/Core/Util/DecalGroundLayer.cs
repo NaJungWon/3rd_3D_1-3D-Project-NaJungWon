@@ -39,6 +39,16 @@ namespace PROJECT3D
             renderer.renderingLayerMask = DefaultBit | (1u << renderer.gameObject.layer);
         }
 
+        // 새로 추가 : 몹의 몸 → Enemy Rendering Layer
+        //  - 몹 모델은 GameObject 레이어가 Default라 위 규칙만으로는 풀과 구분되지 않는다
+        //  - 범위표시는 Ground에만 그리므로 영향 없다. 검귀 공간 베기가 몹의 몸을 알아보는 데 쓴다
+        //  - Enemy.Init(소환될 때마다)에서 부른다
+        public static void ApplyEnemy(Renderer[] renderers)
+        {
+            uint mask = DefaultBit | (1u << LayerMask.NameToLayer("Enemy"));
+            for (int i = 0; i < renderers.Length; i++) renderers[i].renderingLayerMask = mask;
+        }
+
         #endregion
 
 #if UNITY_EDITOR

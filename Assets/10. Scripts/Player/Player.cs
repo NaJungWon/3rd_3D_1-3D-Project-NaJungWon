@@ -37,6 +37,7 @@ namespace PROJECT3D
         public PlayerStatHandler StatHandler  { get; private set; }             // 스탯 총합 계산기
         public override BaseStat BaseStat     => Stat;                          // 공용 스탯 (CombatEntity)
         public ShieldHandler     Shield       { get; } = new ShieldHandler();   // 새로 추가 : 시간제 보호막
+        public float             DebuffCritChance { get; set; }                 // 새로 추가 : 디버프 걸린 적을 때릴 때 추가 치명타 확률 % (검귀 패시브)
         public UnitDef           unitDef;                                       // 캐릭터 표 데이터
         public bool              IsInvincible { get; set; }                     // 무적. 켜져 있으면 데미지 x
         public int               KillCount    { get; private set; }             // 내가 죽인 몹 수
