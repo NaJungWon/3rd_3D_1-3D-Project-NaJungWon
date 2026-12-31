@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7541512197293797482
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1590744614333832175}
+  - component: {fileID: 6887722876350155598}
+  m_Layer: 0
+  m_Name: Skill_SwordDemon_BlinkSlash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1590744614333832175
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7541512197293797482}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6887722876350155598
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7541512197293797482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c42c658078307341952d9a5042dc677, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.SwordDemonBlinkSlashSkill
+  mainStat: 3
+  damageRatio: 1
+  defenseRatio: 0
+  animationSlot: 2
+  useAnimationTiming: 1
+  animationTiming: 0.3
+  attackDelay: 0
+  drawRangeGizmo: 1
+  rangeGizmoColor: {r: 0, g: 1, b: 1, a: 1}
+  aimDistance: 100
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 3072
+  aimEnemyDistance: 40
+  isAimSkill: 1
+  maxDistance: 10
+  blinkTime: 0.1
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 3072
+  hitPrefab: {fileID: 3686586915591339440, guid: 69bb75f7e4127c34bb682458002abc98, type: 3}
+  slashTime: 0.4
+  hitCount: 6
+  evolvedHitCount: 9
+  attackSpeedPerHit: 0.25
+  hitDamageRatio: 0.35
+  knockbackDistance: 0.25
+  maxTotalKnockback: 2.5
+  explosionPrefab: {fileID: 6407764645755946121, guid: b5d961d95aab02d4fa4fb6576bdb6961, type: 3}
+  explosionDelay: 0.16
+  explosionDamageRatio: 1
+  evolvedSlashKnockback: 1
+  explosionKnockback: 1.2
+  slashEffect: {fileID: 3759396093808341220, guid: 2ff64a8cae77e514fb7e23e84bcfa0b5, type: 3}
+  spaceBreakEffect: {fileID: 6917951760765728211, guid: 2c59fbfab795f5546a2fdfd29ea1a565, type: 3}
+  spaceBreakHeight: 0.6
+  slashLine: {x: 3.6, y: 2.85, z: 2}
+  minSlashTilt: 15
+  maxSlashTilt: 50
+  slashSpread: 0.25
+  thinSlashCount: 2
+  thinSlashSize: 0.45
+  cameraLag: 0.6
+  cameraLagTime: 0.8
+  evolvedCameraLagTime: 1.3
+  rangePreviewPrefab: {fileID: 3405627716658819558, guid: 0f5caab24acc5d74fba433f44b8f9770, type: 3}
+  arrivalPreviewPrefab: {fileID: 1421931331153295273, guid: 268ac031fe6626242b0aeada4faabec5, type: 3}
+  arrivalRadius: 0.8

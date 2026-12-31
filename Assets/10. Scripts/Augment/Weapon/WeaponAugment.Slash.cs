@@ -12,7 +12,7 @@ namespace PROJECT3D
     {
         [Header("무기 설정")]
         [SerializeField] protected SummonHit slashPrefab;          // 베기 범위 (SummonHit, hitShape = Cube)
-        [SerializeField] private float     spawnDistance = 1.2f; // 몸 중심에서 이만큼 앞에 생성 (범위 증가 적용)
+        [SerializeField] protected float   spawnDistance = 1.2f; // 몸 중심에서 이만큼 앞에 생성 (범위 증가 적용)
 
         #region 외부 설정
 
@@ -37,9 +37,14 @@ namespace PROJECT3D
                 // 노린 방향에서 i번째 각도만큼 돌린 방향 (i = 0이면 노린 방향 그대로)
                 Vector3 direction = Quaternion.Euler(0f, angleStep * i, 0f) * aimDirection;
                 HitUnit hit = FireTiltedHit(prefab, direction, ApplyRangeBonus(spawnDistance), damage); // [변경] FireSlash → 부모(UnitAttack) 공용 (광전사 E도 같이 쓴다)
-                if (hit != null) hit.SetLifeSteal(lifeStealRate);
+                if (hit == null) continue; // [변경]
+                hit.SetLifeSteal(lifeStealRate);
+                OnSlashFired(hit, direction); // 새로 추가
             }
         }
+
+        // 새로 추가 : 베기 1번이 나갈 때마다 부른다. 벤 자리에 효과를 더하는 무기만 재정의 (검귀)
+        protected virtual void OnSlashFired(HitUnit slash, Vector3 direction) { }
 
         #endregion
     }

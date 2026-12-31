@@ -1,3 +1,4 @@
 ID	Name	UnitID	WeaponID	PassiveSkillID	ESkillID	QSkillID	Description	EvolveDescription
 0	광전사	0	10	12	10	11	대검으로 크게 베고<br>돌진하는 근접 전사	대검과 E 스킬이 강화되고<br>대검이 체력을 흡수한다<br>Q 스킬이 해금된다
 1	검투사	0	11	15	13	14	보호막을 쌓으며 버티는<br>검과 방패의 전사	무기와 E 스킬이 강화되고<br>보호막이 더 단단해진다<br>Q 스킬이 해금된다
+2	검귀	0	12	18	16	17	공간을 여러 번 베어<br>적을 약하게 만드는 전사	벤 공간이 깨지며 폭발하고<br>상흔이 더 강해진다<br>Q 스킬이 해금된다

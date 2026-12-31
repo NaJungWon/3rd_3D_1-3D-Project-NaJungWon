@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2224177466966349919
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5166862526639919043}
+  - component: {fileID: 5721626023775408862}
+  m_Layer: 0
+  m_Name: Skill_SwordDemon_SpaceRift
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5166862526639919043
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2224177466966349919}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5721626023775408862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2224177466966349919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbd1d48310f536f419e5baa0cbc961c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PROJECT3D.SwordDemonSpaceRiftSkill
+  mainStat: 3
+  damageRatio: 1.5
+  defenseRatio: 0
+  animationSlot: 3
+  useAnimationTiming: 1
+  animationTiming: 0.3
+  attackDelay: 0
+  drawRangeGizmo: 1
+  rangeGizmoColor: {r: 0, g: 1, b: 1, a: 1}
+  aimDistance: 100
+  aimMask:
+    serializedVersion: 2
+    m_Bits: 3072
+  aimEnemyDistance: 40
+  isAimSkill: 1
+  slashPrefab: {fileID: 3472330733251002224, guid: 9c73e5bf5b3c026439057e1338bf32b4, type: 3}
+  stunTime: 1.5
+  blastPrefab: {fileID: 3178383805713819753, guid: c8a148934b0247f49bc3c6115ec0c597, type: 3}
+  firstBlastTime: 0.9
+  lastBlastTime: 1.25
+  blastCount: 8
+  attackSpeedPerBlast: 0.25
+  blastDamageRatio: 0.3
+  lastBlastDamageRatio: 0.95
+  scarDamageRate: 0.06
+  knockbackDistance: 0.25
+  maxTotalKnockback: 1
+  lastKnockback: 1.2
+  pushOriginBack: 5
+  riftEffect: {fileID: 2654556161944910663, guid: 634316ecaec4dce47bf1ad823c1cfdb2, type: 3}
+  riftHeight: -0.7
+  rangePreviewPrefab: {fileID: 6089100011633185953, guid: 4154a355e88df2d438fa18dd1357b164, type: 3}

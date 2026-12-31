@@ -11,3 +11,6 @@ ID	Name	PrefabKey	IconKey	MaxHp	HealthRegeneration	Damage	Cooldown	Defense	Speed
 13	방패 돌진	PROJECT3D/Prefabs/Skill/Skill_Gladiator_ShieldCharge	PROJECT3D/Sprites/Skill/Warrior_Dash	0	0	20	7	0	0	0	0	0	0	0	0	0	보호막을 얻고, 방패로 적을 밀고 간다. 벽에 박힌 적은 추가 피해를 받는다
 14	불굴의 방패	PROJECT3D/Prefabs/Skill/Skill_Gladiator_Fortress	PROJECT3D/Sprites/Skill/Warrior_Slash	0	0	8	30	0	0	0	0	0	0	0	0	0	보호막을 두르고 주변 적에게 계속 피해를 준다
 15	검투사의 긍지	PROJECT3D/Prefabs/Skill/Passive_Gladiator	""	0	0	0	0	0	0	0	0	0	0	0	0	0	방어력에 비례해 공격력이 증가한다. 보호막이 있는 동안 방어력이 증가한다
+16	순간이동 발도	PROJECT3D/Prefabs/Skill/Skill_SwordDemon_BlinkSlash	PROJECT3D/Sprites/Skill/Warrior_Dash	0	0	30	7	0	0	0	0	0	0	0	0	0	적을 통과해 순간이동하고, 지나온 공간을 여러 번 벤다
+17	개화	PROJECT3D/Prefabs/Skill/Skill_SwordDemon_SpaceRift	PROJECT3D/Sprites/Skill/Warrior_Slash	0	0	100	30	0	0	0	0	0	0	0	0	0	앞의 넓은 공간에 거대한 금을 그어 적을 기절시키고, 잠시 뒤 공간이 깨지며 폭발한다
+18	상흔	PROJECT3D/Prefabs/Skill/Passive_SwordDemon	""	0	0	0	0	0	0	0	0	0	0	0	0	0	벤 적에게 상흔이 쌓여 방어력과 이동 속도가 줄어든다. 디버프에 걸린 적에게 치명타 확률이 증가한다

@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+#if UNITY_EDITOR // 테스트 키용
+using Study.Utilities;
+using UnityEngine.InputSystem;
+#endif
 
 namespace PROJECT3D
 {
@@ -41,6 +45,11 @@ namespace PROJECT3D
 
         private void Update()
         {
+#if UNITY_EDITOR
+            // 테스트용 : 1번 키 = 무기상자를 먹은 것과 같다 (에디터에서만. 나중에 삭제할것)
+            if (selectPanel.IsOpen == false && SimpleInput.GetKeyDown(Key.Digit1)) RequestChest(ChestType.Weapon);
+#endif
+
             // 선택창이 닫혀 있을 때만 남은 레벨업을 하나씩 연다
             // 레벨업이 먼저, 레벨업이 다 끝나면 상자를 하나씩 연다
             if (pendingLevelUp <= 0 && pendingChests.Count == 0) return;
